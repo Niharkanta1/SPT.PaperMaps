@@ -1,0 +1,12 @@
+{
+ "pictures": [{"text": "icebreaker", "x": 0.5, "y": 0.5, "reach": 60, "from": 30}, {"text": "the bow", "x": 0.5, "y": 0.33, "reach": 40, "from": 200}],
+ "folds": "half",
+ "scribbles": ["cold hands, slow hands", "who still has the heating key??", "ice holds. mostly.", "~back before dark~"],
+ "wear": ["tide", "clip", "hole"],
+ "title": "ICEBREAKER",
+ "street": "floor24.jpg",
+ "ground": "floor24.jpg",
+ "grid": 50,
+ "dry": true,
+ "keepColours": true
+}

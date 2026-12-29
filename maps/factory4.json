@@ -1,0 +1,11 @@
+{
+ "pictures": [{"text": "night shift", "x": 0.5, "y": 0.45, "reach": 45, "from": 30}],
+ "folds": "crumpled",
+ "scribbles": ["too loud. always too loud.", "in and out, 5 minutes", "~last time, I promise~", "check behind the pipes"],
+ "wear": ["burn", "spill", "mud"],
+ "title": "FACTORY",
+ "street": "floor0.jpg",
+ "ground": "floor0.jpg",
+ "dry": true,
+ "grid": 50
+}

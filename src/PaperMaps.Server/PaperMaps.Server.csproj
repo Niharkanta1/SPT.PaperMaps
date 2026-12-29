@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>PaperMaps.Server</AssemblyName>
+    <RootNamespace>PaperMaps.Server</RootNamespace>
+    <ServerPath>$(SptPath)\SPT_Runtime</ServerPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\PaperMaps.Plugin\Marks.cs;..\PaperMaps.Plugin\Board.cs" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ServerReference Include="SPTarkov.Common;SPTarkov.DI;SPTarkov.Server.Core;SemanticVersioning" />
+    <Reference Include="@(ServerReference)"><HintPath>$(ServerPath)\%(Identity).dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

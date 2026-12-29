@@ -1,0 +1,11 @@
+{
+ "pictures": [{"text": "the station", "x": 0.61, "y": 0.61, "reach": 90, "from": 20}, {"text": "base", "x": 0.45, "y": 0.44, "reach": 90, "from": 330}],
+ "folds": "cross",
+ "scribbles": ["listen for the train", "bunker smells of diesel", "~nobody goes underground~", "knees hurt, bring painkillers"],
+ "wear": ["burn", "blood", "boot"],
+ "title": "RESERVE",
+ "street": "floor-7.jpg",
+ "ground": "floor-7.jpg",
+ "grid": 100,
+ "hills": true
+}

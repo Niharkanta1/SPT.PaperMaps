@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>PaperMaps</AssemblyName>
+    <RootNamespace>PaperMaps</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <LoaderReference Include="BepInEx.Core;BepInEx.Unity.IL2CPP;Il2CppInterop.Runtime;Il2CppInterop.Common;0Harmony" />
+    <GameReference Include="Assembly-CSharp;Comfort;Diz.Binding;Il2Cppmscorlib;Il2CppSystem.Core;PlayerEnums;Sirenix.Serialization;UnityEngine.CoreModule;UnityEngine.PhysicsModule;UnityEngine.AnimationModule;UnityEngine.ImageConversionModule;UnityEngine.InputLegacyModule;UnityEngine.UI;UnityEngine.UIModule;UnityEngine.TextRenderingModule;Unity.TextMeshPro" />
+    <Reference Include="@(LoaderReference)"><HintPath>$(SptPath)\BepInEx\core\%(Identity).dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="@(GameReference)"><HintPath>$(SptPath)\BepInEx\interop\%(Identity).dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SPTushonka.Common"><HintPath>$(SptPath)\BepInEx\plugins\sptushonka\SPTushonka.Common.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

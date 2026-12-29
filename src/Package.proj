@@ -1,0 +1,41 @@
+<Project DefaultTargets="Package">
+  <!-- Builds both parts and makes dist\PaperMaps-<version>.zip, which extracts straight into the SPT folder. -->
+  <Import Project="Directory.Build.props" />
+  <PropertyGroup>
+    <Configuration>Release</Configuration>
+    <Root>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</Root>
+    <PackageDirectory>$(Root)dist\PaperMaps</PackageDirectory>
+    <PackageArchive>$(Root)dist\PaperMaps-$(Version).zip</PackageArchive>
+    <PluginFolder>$(PackageDirectory)\BepInEx\plugins\PaperMaps</PluginFolder>
+    <ServerFolder>$(PackageDirectory)\SPT_Runtime\user\mods\PaperMaps</ServerFolder>
+    <PluginOutput>$(MSBuildThisFileDirectory)PaperMaps.Plugin\bin\Release\net10.0\</PluginOutput>
+    <ServerOutput>$(MSBuildThisFileDirectory)PaperMaps.Server\bin\Release\net10.0\</ServerOutput>
+    <Parts>PaperMaps.Plugin\PaperMaps.Plugin.csproj;PaperMaps.Server\PaperMaps.Server.csproj</Parts>
+  </PropertyGroup>
+
+  <Target Name="Package">
+    <PropertyGroup>
+      <PluginVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)PaperMaps.Plugin\PaperMapsPlugin.cs')), '"(\d+\.\d+\.\d+)"').Groups[1].Value)</PluginVersion>
+    </PropertyGroup>
+    <Error Condition="'$(PluginVersion)' != '$(Version)'" Text="PaperMaps.Plugin\PaperMapsPlugin.cs says version '$(PluginVersion)', Directory.Build.props says '$(Version)'." />
+    <PropertyGroup>
+      <ServerVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)PaperMaps.Server\ServerMod.cs')), '"(\d+\.\d+\.\d+)"').Groups[1].Value)</ServerVersion>
+    </PropertyGroup>
+    <Error Condition="'$(ServerVersion)' != '$(Version)'" Text="PaperMaps.Server\ServerMod.cs says version '$(ServerVersion)', Directory.Build.props says '$(Version)'." />
+
+    <MSBuild Projects="$(Parts)" Targets="Restore" Properties="Configuration=Release;RestoreRun=1" />
+    <MSBuild Projects="$(Parts)" Targets="Build" Properties="Configuration=Release" />
+
+    <RemoveDir Directories="$(PackageDirectory)" />
+    <Copy SourceFiles="$(PluginOutput)PaperMaps.dll;$(Root)LICENSE" DestinationFolder="$(PluginFolder)" />
+    <Copy SourceFiles="$(ServerOutput)PaperMaps.Server.dll;$(Root)LICENSE" DestinationFolder="$(ServerFolder)" />
+    <ItemGroup>
+      <Map Include="$(MSBuildThisFileDirectory)PaperMaps.Plugin\maps\**\*" />
+    </ItemGroup>
+    <Error Condition="'@(Map)' == ''" Text="There are no maps." />
+    <Copy SourceFiles="@(Map)" DestinationFolder="$(PluginFolder)\maps\%(RecursiveDir)" />
+
+    <ZipDirectory SourceDirectory="$(PackageDirectory)" DestinationFile="$(PackageArchive)" Overwrite="true" />
+    <Message Importance="high" Text="Created $(PackageArchive)" />
+  </Target>
+</Project>

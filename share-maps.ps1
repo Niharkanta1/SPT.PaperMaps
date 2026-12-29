@@ -1,0 +1,19 @@
+# Puts drawn maps into the three mods. Draw them first, see README.md. Example: .\share-maps.ps1 factory4 D:\large
+param([Parameter(Mandatory)][ValidatePattern('^[a-z0-9_]+$')][string]$Map, [string]$Large = $PSScriptRoot)
+$ErrorActionPreference = 'Stop'
+$outrider = Join-Path $PSScriptRoot '..\SPT-TacticalBots\src\Outrider.Server'; $replay = Join-Path $PSScriptRoot '..\Outrider3dReplay\maps'
+function Copy-Map([string]$From, [string]$To) {
+    if (-not (Test-Path "$From\*")) { throw "$From is missing." }
+    New-Item -ItemType Directory -Force -Path $To | Out-Null
+    Copy-Item "$From\*" $To -Force
+}
+Copy-Map "$PSScriptRoot\output\scan\$Map" "$outrider\maps\$Map"
+Copy-Map "$PSScriptRoot\output\paper\$Map" "$outrider\maps-paper\$Map"
+Copy-Map "$Large\output\paper\$Map" "$PSScriptRoot\src\PaperMaps.Plugin\maps\$Map"
+Copy-Map "$PSScriptRoot\output\model\$Map" "$replay\$Map"
+Copy-Item "$PSScriptRoot\output\scan\$Map\*.jpg" "$replay\$Map" -Force
+# The pictures show exactly the area of the model.
+$file = "$replay\$Map\model.json"; $model = Get-Content $file -Raw | ConvertFrom-Json
+$model.sheet = [ordered]@{ minX = $model.minX; minZ = $model.minZ; width = $model.width; height = $model.height }
+[IO.File]::WriteAllText($file, ($model | ConvertTo-Json -Depth 5 -Compress))
+Write-Host "$Map is in all three mods."

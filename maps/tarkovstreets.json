@@ -1,0 +1,12 @@
+{
+ "pictures": [{"text": "home", "x": 0.377, "y": 0.565, "reach": 70, "from": 30}],
+ "folds": "crumpled",
+ "scribbles": ["home was 3 streets from here", "one block at a time", "~call Anya~", "don't stand in doorways"],
+ "wear": ["boot", "blood", "tape", "spill"],
+ "title": "STREETS",
+ "street": "floor0.jpg",
+ "ground": "floor0.jpg",
+ "dry": true,
+ "higher": "floor4.jpg",
+ "grid": 100
+}

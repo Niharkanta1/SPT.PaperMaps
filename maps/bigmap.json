@@ -1,0 +1,25 @@
+{
+ "pictures": [{"text": "dorms", "x": 0.536, "y": 0.29, "reach": 45, "from": 20}, {"text": "the bridge", "x": 0.297, "y": 0.468, "reach": 60, "from": 60}, {"text": "tank farm", "x": 0.71, "y": 0.716, "reach": 55, "from": 330}],
+ "folds": "pocket",
+ "scribbles": ["dorms: knock first, then run", "never cross the river in the open", "~meet at the bridge~", "water, matches, bandages"],
+ "wear": ["coffee", "boot", "tape"],
+ "title": "CUSTOMS",
+ "street": "floor1.jpg",
+ "ground": "floor1.jpg",
+ "grid": 100,
+ "hills": true,
+ "lakes": [
+  [
+   -57,
+   277,
+   -18,
+   2000
+  ],
+  [
+   -91,
+   -186,
+   -10.5,
+   2000
+  ]
+ ]
+}

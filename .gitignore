@@ -1,0 +1,6 @@
+bin/
+obj/
+dist/
+output/
+# Scans of the game, 250 MB. Make your own with Ctrl+F11 in Outrider.
+photos/

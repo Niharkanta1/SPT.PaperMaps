@@ -1,0 +1,12 @@
+{
+ "pictures": [{"text": "sublevel?", "x": 0.4, "y": 0.45, "reach": 50, "from": 30}, {"text": "main hall", "x": 0.55, "y": 0.52, "reach": 40, "from": 330}],
+ "folds": "letter",
+ "scribbles": ["do NOT touch the samples", "access card = life", "who turned the lights back on?", "~trust the doctor~"],
+ "wear": ["clip", "blood", "coffee"],
+ "title": "THE LAB",
+ "street": "floor0.jpg",
+ "ground": "floor0.jpg",
+ "grid": 50,
+ "dry": true,
+ "keepColours": true
+}

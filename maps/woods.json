@@ -1,0 +1,61 @@
+{
+ "pictures": [{"text": "sawmill", "x": 0.595, "y": 0.35, "reach": 70, "from": 0}, {"text": "old bridge", "x": 0.218, "y": 0.733, "reach": 55, "from": 40}],
+ "folds": "pocket",
+ "scribbles": ["if the birds stop, stop too", "mushrooms: NOT the red ones", "north is where the moss is?", "~camp here~ too open"],
+ "wear": ["tide", "mud", "boot"],
+ "title": "WOODS",
+ "street": "floor8.jpg",
+ "ground": "floor8.jpg",
+ "grid": 200,
+ "hills": true,
+ "lakes": [
+  [
+   63,
+   267,
+   -13,
+   2000
+  ],
+  [
+   -740,
+   -97,
+   0,
+   240
+  ],
+  [
+   -705,
+   -180,
+   2.5,
+   110
+  ],
+  [
+   -677,
+   -264,
+   4.5,
+   110
+  ],
+  [
+   -656,
+   -348,
+   6.8,
+   110
+  ],
+  [
+   -586,
+   -432,
+   7.5,
+   110
+  ],
+  [
+   -356,
+   -613,
+   9.1,
+   2000
+  ],
+  [
+   -35,
+   -809,
+   5.3,
+   2000
+  ]
+ ]
+}

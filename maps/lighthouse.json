@@ -1,0 +1,18 @@
+{
+ "pictures": [{"text": "the lighthouse", "x": 0.77, "y": 0.08, "reach": 60, "from": 300}, {"text": "the plant", "x": 0.41, "y": 0.76, "reach": 95, "from": 20}, {"text": "the road", "x": 0.47, "y": 0.45, "reach": 80, "from": 0}],
+ "folds": "crumpled",
+ "scribbles": ["wave at nobody", "fog = good day", "~the road is clear~", "he sees you first"],
+ "wear": ["tide", "peel", "hole", "tape"],
+ "title": "LIGHTHOUSE",
+ "street": "floor8.jpg",
+ "ground": "floor8.jpg",
+ "grid": 200,
+ "hills": true,
+ "lakes": [
+  [
+   424,
+   57,
+   -2.3
+  ]
+ ]
+}
