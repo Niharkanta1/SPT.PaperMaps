@@ -8,6 +8,7 @@ record Photo(string File, float? Floor, string? Heights, string? Walls);
 /// <param name="Higher">The photo of a floor that is the ground in parts of the map where the ground lies higher.</param>
 /// <param name="Hills">The ground is anything but flat, so it is worked out from the heights alone.</param>
 /// <param name="Lakes">A place in every lake, river or sea whose water the scan did not find, as x and z.</param>
+/// (Rivers, read by Water: lists of places along a river, each x, z, height of the surface and the most metres to each side.)
 /// <param name="KeepColours">Orange is paint here, not autumn.</param>
 /// <param name="Wear">What happened to the paper, see Years.</param>
 /// <param name="Folds">How it was folded: cross, letter, half, pocket, dogear or crumpled.</param>

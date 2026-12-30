@@ -93,7 +93,9 @@ sealed class Water
     /// </summary>
     private static Water? Lakes(string photos, JsonNode info, string about, int W, int H)
     {
-        if (!File.Exists(about) || JsonNode.Parse(File.ReadAllText(about))?["lakes"] is not JsonArray lakes) return null;
+        if (!File.Exists(about) || JsonNode.Parse(File.ReadAllText(about)) is not { } own) return null;
+        JsonArray lakes = own["lakes"] as JsonArray ?? [], rivers = own["rivers"] as JsonArray ?? [];
+        if (lakes.Count + rivers.Count == 0) return null;
         int wide = (int)info["heightsWide"]!, high = (int)info["heightsHigh"]!; double cell = (double)info["heightCell"]!, step = (double)info["heightStep"]!, from = (double)info["heightsFrom"]!;
         ushort[] ground = Read(Path.Combine(photos, "outside.heights.gz")); ushort[] water = (string?)info["water"] is { } file ? Read(Path.Combine(photos, file)) : new ushort[ground.Length];
         using var photo = new System.Drawing.Bitmap(Straight.Of(photos, "outside.jpg")); using var small = new System.Drawing.Bitmap(photo, wide, high);
@@ -127,6 +129,14 @@ sealed class Water
             Console.WriteLine($"Lake at {lake[0]}, {lake[1]}: {count * cell * cell:0} square metres up to {metres:0.0} m.");
         }
 
+        foreach (JsonNode? river in rivers)
+        {
+            List<int> wet = River([.. river!.AsArray().Select(p => p!.AsArray().Select(v => (double)v!).ToArray())]);
+            foreach (int c in wet) all[c] = true;
+            var some = wet.Where(c => ground[c] != 0).Select(c => light[c]).Order().ToList(); if (some.Count > 0) bottoms.Add(some[some.Count / 2]);
+            Console.WriteLine($"River: {wet.Count * cell * cell:0} square metres.");
+        }
+
         if (bottoms.Count > 0) found.Bottom = bottoms.Average();
         all = Grow(Grow(all, wide, high, 3, true), wide, high, 3, false);
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
@@ -136,6 +146,45 @@ sealed class Water
         }
 
         return found;
+
+        // A river falls on its way: x, z, height of the surface and the most metres to each side, for some places along it. Where nothing
+        // was measured, it is as wide as that says.
+        List<int> River(double[][] line)
+        {
+            var may = new bool[ground.Length]; var wet = new List<int>();
+            for (int y = 0; y < high; y++) for (int x = 0; x < wide; x++)
+            {
+                double px = (double)info["minX"]! + (x + .5) * cell, pz = (double)info["minZ"]! + (high - 1 - y + .5) * cell, near = double.MaxValue, level = 0, side = 0;
+                for (int k = 1; k < line.Length; k++)
+                {
+                    double[] p = line[k - 1], q = line[k]; double dx = q[0] - p[0], dz = q[1] - p[1], t = Math.Clamp(((px - p[0]) * dx + (pz - p[1]) * dz) / (dx * dx + dz * dz), 0, 1);
+                    double off = Math.Sqrt(Math.Pow(px - p[0] - t * dx, 2) + Math.Pow(pz - p[1] - t * dz, 2));
+                    if (off < near) { near = off; level = p[2] + t * (q[2] - p[2]); side = p[3] + t * (q[3] - p[3]); }
+                }
+
+                ushort v = ground[y * wide + x];
+                may[y * wide + x] = near < side && (v == 0 || from + (v - 1) * step < level);
+            }
+
+            // Single holes beside the river stay dry.
+            var seen = new bool[may.Length];
+            for (int s = 0; s < may.Length; s++)
+            {
+                if (!may[s] || seen[s]) continue;
+                var part = new List<int> { s }; seen[s] = true;
+                for (int n = 0; n < part.Count; n++)
+                {
+                    int x = part[n] % wide, y = part[n] / wide;
+                    foreach ((int a, int b) in new[] { (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) })
+                        if (a >= 0 && b >= 0 && a < wide && b < high && may[b * wide + a] && !seen[b * wide + a]) { seen[b * wide + a] = true; part.Add(b * wide + a); }
+                }
+
+                if (part.Count * cell * cell >= 60) wet.AddRange(part);
+            }
+
+            foreach (double[] p in line) found.Height = Math.Min(found.Height, p[2]);
+            return wet;
+        }
     }
 
     /// <summary>How much of a place is water, 0 to 1. Both numbers are shares of the photo, from its top left.</summary>
