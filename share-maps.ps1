@@ -9,6 +9,8 @@ function Copy-Map([string]$From, [string]$To) {
 }
 Copy-Map "$PSScriptRoot\output\scan\$Map" "$outrider\maps\$Map"
 Copy-Map "$PSScriptRoot\output\paper\$Map" "$outrider\maps-paper\$Map"
+# The drawings themselves are for the addon with large maps, see build-hd.ps1.
+Copy-Map "$Large\output\outrider\$Map" "$PSScriptRoot\output\paper-hd\$Map"
 # The full size stays in output\paper-full, the mod gets smaller sheets.
 Copy-Map "$Large\output\paper\$Map" "$PSScriptRoot\output\paper-full\$Map"
 & "$PSScriptRoot\shrink-maps.ps1" "$PSScriptRoot\output\paper-full\$Map" "$PSScriptRoot\src\PaperMaps.Plugin\maps\$Map"
