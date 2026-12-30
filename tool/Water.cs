@@ -95,6 +95,8 @@ sealed class Water
     {
         if (!File.Exists(about) || JsonNode.Parse(File.ReadAllText(about)) is not { } own) return null;
         JsonArray lakes = own["lakes"] as JsonArray ?? [], rivers = own["rivers"] as JsonArray ?? [];
+        // Curved water has no single height, and puddles count as water in older scans.
+        bool useScan = own["scanWater"] is not { } scan || (bool)scan;
         if (lakes.Count + rivers.Count == 0) return null;
         int wide = (int)info["heightsWide"]!, high = (int)info["heightsHigh"]!; double cell = (double)info["heightCell"]!, step = (double)info["heightStep"]!, from = (double)info["heightsFrom"]!;
         ushort[] ground = Read(Path.Combine(photos, "outside.heights.gz")); ushort[] water = (string?)info["water"] is { } file ? Read(Path.Combine(photos, file)) : new ushort[ground.Length];
@@ -104,7 +106,7 @@ sealed class Water
         var px = new byte[data.Stride * high]; System.Runtime.InteropServices.Marshal.Copy(data.Scan0, px, 0, px.Length); small.UnlockBits(data);
         for (int y = 0; y < high; y++) for (int x = 0; x < wide; x++) { int i = y * data.Stride + x * 3; double b = px[i], g = px[i + 1], r = px[i + 2]; light[y * wide + x] = (.11 * b + .59 * g + .3 * r) / 255; plant[y * wide + x] = Scan.IsPlant(r, g, b); }
         var all = new bool[ground.Length]; var found = new Water(new float[W * H], W, H) { Filled = true }; var bottoms = new List<double>();
-        for (int i = 0; i < all.Length; i++) if (water[i] != 0 && ground[i] != 0) all[i] = true;
+        for (int i = 0; i < all.Length; i++) if (water[i] != 0 && ground[i] != 0 && useScan) all[i] = true;
         foreach (JsonNode? lake in lakes)
         {
             int sx = (int)(((double)lake![0]! - (double)info["minX"]!) / cell), sy = high - 1 - (int)(((double)lake[1]! - (double)info["minZ"]!) / cell), s = sy * wide + sx;
@@ -139,6 +141,22 @@ sealed class Water
 
         if (bottoms.Count > 0) found.Bottom = bottoms.Average();
         all = Grow(Grow(all, wide, high, 3, true), wide, high, 3, false);
+        // A scrap at the edge of the map is only a hole in the measurements.
+        var known = new bool[all.Length];
+        for (int s = 0; s < all.Length; s++)
+        {
+            if (!all[s] || known[s]) continue;
+            var part = new List<int> { s }; known[s] = true; bool edge = false;
+            for (int n = 0; n < part.Count; n++)
+            {
+                int x = part[n] % wide, y = part[n] / wide; edge |= x == 0 || y == 0 || x == wide - 1 || y == high - 1;
+                foreach ((int a, int b) in new[] { (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) })
+                    if (a >= 0 && b >= 0 && a < wide && b < high && all[b * wide + a] && !known[b * wide + a]) { known[b * wide + a] = true; part.Add(b * wide + a); }
+            }
+
+            if (edge && part.Count * cell * cell < 400) foreach (int c in part) all[c] = false;
+        }
+
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
         {
             double sum = 0; for (int k = 0; k < 9; k++) { int cx = Math.Clamp((int)((x + (k % 3 + .5) / 3) * wide / W), 0, wide - 1), cy = Math.Clamp((int)((y + (k / 3 + .5) / 3) * high / H), 0, high - 1); if (all[cy * wide + cx]) sum++; }

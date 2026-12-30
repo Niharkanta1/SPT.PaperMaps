@@ -10,7 +10,7 @@
 | Category | Maps, or the closest one on the Forge |
 | Source code | https://github.com/Niharkanta1/SPT.PaperMaps |
 | License | MIT |
-| Version | 0.3.5 |
+| Version | 0.3.6 |
 | SPT version | `~5.0.0` |
 | Fika | Made for it: squad members see each other's marks. Not tested with two players in a raid yet |
 | Dependencies | None |
