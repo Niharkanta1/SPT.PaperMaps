@@ -17,7 +17,7 @@ Maps: Customs, Factory, Ground Zero, Icebreaker, Interchange, the Lab, Lighthous
 - `tool`: draws the sheets from scans of the game. Run it from this folder. The rest of this page is about it.
 - `PaperMaps <map> straighten` corrects photos from Outrider before 0.33.0, whose ground is up to 7 m out of place. Do it first, once per scan.
 - Water comes from the scan (`water.heights.gz`); ponds under unmeasured ground fill the basin that the photo shows. `"dry": true` in `maps/<map>.json` says that a map has none.
-- `PaperMaps <map> scan` makes the realistic pictures of Outrider and Outrider 3D Replay in `output/scan`, and small paper sheets in `output/paper`.
+- `PaperMaps <map> scan` makes the realistic pictures of Outrider 3D Replay in `output/scan`, and small paper sheets in `output/paper`.
 
 # The drawing tool
 
@@ -33,12 +33,12 @@ Turns photos of a map taken from above into a worn, hand-drawn paper map. A tool
 
 An optional second argument is the longest side of the map in pixels (3000).
 
-## For Outrider
+## For the replay
 
     dotnet run --project tool -c Release -- interchange 2400 plain
 
-makes `output/outrider/<map>`, without title, exits, compass and scale, which the raid page draws itself or does not need.
-Copy that folder to `src/Outrider.Server/maps` of Outrider. This tool itself stays separate.
+makes `output/outrider/<map>`, without title, exits, compass and scale, which the replay page draws itself or does not need.
+`share-maps.ps1` copies finished maps to Outrider 3D Replay. This tool itself stays separate.
 
 ## Own markers
 
@@ -58,8 +58,7 @@ heights; there buildings are guessed from two older photos in `photos/<map>/befo
 ## Floors
 
 `dotnet run --project tool -c Release -- sandbox 3000 floor23` draws one floor with its rooms, walls (black), doors (orange), furniture and stairs
-(red lines). With `plain` as well, the sheet goes to `output/outrider/<map>`, from where it is copied to Outrider's
-`src/Outrider.Server/maps`. `"ground"` in `maps/<map>.json` names the photo of the ground floor.
+(red lines). With `plain` as well, the sheet goes to `output/outrider/<map>`, from where it is copied on. `"ground"` in `maps/<map>.json` names the photo of the ground floor.
 
 With `plain`, `output/model/<map>` also gets what the project `3DRaidReplay` needs: rooms, walls, furniture, stairs and trees. Its
 script `get-map.ps1` does all of this.
