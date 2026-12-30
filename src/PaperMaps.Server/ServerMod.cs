@@ -17,7 +17,7 @@ public sealed record ModMetadata : IModMetadata
 
     public List<string>? Contributors { get; init; }
 
-    public SemanticVersioning.Version Version { get; init; } = new("0.3.3");
+    public SemanticVersioning.Version Version { get; init; } = new("0.3.4");
 
     public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
 

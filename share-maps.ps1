@@ -9,7 +9,9 @@ function Copy-Map([string]$From, [string]$To) {
 }
 Copy-Map "$PSScriptRoot\output\scan\$Map" "$outrider\maps\$Map"
 Copy-Map "$PSScriptRoot\output\paper\$Map" "$outrider\maps-paper\$Map"
-Copy-Map "$Large\output\paper\$Map" "$PSScriptRoot\src\PaperMaps.Plugin\maps\$Map"
+# The full size stays in output\paper-full, the mod gets smaller sheets.
+Copy-Map "$Large\output\paper\$Map" "$PSScriptRoot\output\paper-full\$Map"
+& "$PSScriptRoot\shrink-maps.ps1" "$PSScriptRoot\output\paper-full\$Map" "$PSScriptRoot\src\PaperMaps.Plugin\maps\$Map"
 Copy-Map "$PSScriptRoot\output\model\$Map" "$replay\$Map"
 Copy-Item "$PSScriptRoot\output\scan\$Map\*.jpg" "$replay\$Map" -Force
 # The pictures show exactly the area of the model.

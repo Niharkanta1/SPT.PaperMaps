@@ -36,7 +36,7 @@ internal sealed class MapView
     private const float DeskRoom = Desk.Height + 16;
 
     /// <summary>A picture that is stretched more than this looks blurred.</summary>
-    private const float MostStretch = 2.2f;
+    private const float MostStretch = 2.93f;
 
     private static readonly Color Ink = new(0.13f, 0.1f, 0.08f, 1);
     private static readonly Color Pale = new(0.95f, 0.88f, 0.72f, 1);

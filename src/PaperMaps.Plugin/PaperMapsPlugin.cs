@@ -11,7 +11,7 @@ namespace PaperMaps;
 [BepInPlugin("com.deadwolf.papermaps", "DeadW0Lf-PaperMaps", Version)]
 public sealed class PaperMapsPlugin : BasePlugin
 {
-    public const string Version = "0.3.3";
+    public const string Version = "0.3.4";
 
     internal static MapInRaid? Map { get; private set; }
 
