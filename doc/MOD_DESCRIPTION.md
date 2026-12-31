@@ -6,7 +6,7 @@
 |---|---|
 | Name | Paper Maps |
 | Mod GUID | `com.deadwolf.papermaps` |
-| Teaser | A worn, hand-drawn paper map for your raids. Press M and it slides in. Shows your exits and tasks, lets you draw on it, and at night you read it by torchlight. |
+| Teaser | A worn paper map in a hand-drawn style for your raids. Press M and it slides in. Shows your exits and tasks, lets you draw on it, and at night you read it by torchlight. |
 | Category | Maps, or the closest one on the Forge |
 | Source code | https://github.com/Niharkanta1/SPT.PaperMaps |
 | License | MIT |
@@ -27,7 +27,7 @@ Press **M** and an old paper map slides in from the right. Tap **M** twice and i
 
 Every map was drawn for this mod from measurements of the game: buildings, fences, roads, trees, containers and the floors inside.
 
-**This is an early version (0.x).** Please report what looks wrong.
+**This is the first full release.** Please report what looks wrong.
 
 ## Features
 
@@ -67,7 +67,27 @@ Each of these can be switched off, down to a bare map without your own place on 
 
 ## Maps
 
-Customs, Factory, Ground Zero, Icebreaker, Interchange, The Lab, Labyrinth, Lighthouse, Reserve, Shoreline, Streets of Tarkov, Terminal and Woods. On the map of Labyrinth some thin walls are missing.
+All 13 maps, with a sheet for the outside and one for each level:
+
+| Map | Levels | Named places | Area in metres | Good to know |
+|---|---:|---:|---|---|
+| Customs | 12 | 23 | 1,121 x 841 |  |
+| Factory | 4 | 9 | 244 x 244 | Day and night |
+| Ground Zero | 12 | 8 | 410 x 546 | With the underground garage |
+| Icebreaker | 5 | 9 | 198 x 264 |  |
+| Interchange | 5 | 31 | 914 x 914 |  |
+| The Lab | 3 | 35 | 380 x 380 |  |
+| Labyrinth | 1 | 11 | 126 x 126 | Some thin walls are missing |
+| Lighthouse | 12 | 17 | 1,248 x 1,665 |  |
+| Reserve | 12 | 16 | 677 x 677 | With the bunkers |
+| Shoreline | 12 | 18 | 1,602 x 1,201 | The upper floors of the resort are incomplete |
+| Streets of Tarkov | 12 | 44 | 685 x 685 |  |
+| Terminal | 1 | 10 | 942 x 942 | Closed in SPT by default. `openTerminal` in the server settings of Outrider unlocks it |
+| Woods | 5 | 18 | 1,397 x 1,397 |  |
+
+## How the maps were made
+
+Every map was measured inside the game: photos from above, heights, walls, doors and water. A drawing program written for this mod turns that into ink lines, colours, trees and fences, then ages the paper with folds, stains and torn edges. The old photos on the sheets are made from the same scans. No map comes from another mod or website.
 
 ## Requirements
 
@@ -101,7 +121,6 @@ Press **F12** and open **DeadW0Lf-PaperMaps** for keys, size, night light and wh
 
 ## Known limits
 
-- The upper floors of the resort on Shoreline are incomplete
 - A few rocks are drawn as small houses
 - Translations were not checked by native speakers yet. You can correct them in `BepInEx\plugins\PaperMaps\languages`; please send me your corrections
 - Handwritten notes on the maps, brand names and the settings menu (F12) stay English

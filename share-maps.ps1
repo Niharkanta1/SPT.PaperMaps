@@ -7,7 +7,6 @@ function Copy-Map([string]$From, [string]$To) {
     New-Item -ItemType Directory -Force -Path $To | Out-Null
     Copy-Item "$From\*" $To -Force
 }
-Copy-Map "$PSScriptRoot\output\paper\$Map" "$mod\maps-paper\$Map"
 # The drawings themselves are for the addon with large maps, see build-hd.ps1.
 Copy-Map "$Large\output\outrider\$Map" "$PSScriptRoot\output\paper-hd\$Map"
 # The full size stays in output\paper-full, the mod gets smaller sheets.
@@ -20,4 +19,6 @@ if (Test-Path "$PSScriptRoot\labels\$Map.json") { Copy-Item "$PSScriptRoot\label
 $file = "$replay\$Map\model.json"; $model = Get-Content $file -Raw | ConvertFrom-Json
 $model.sheet = [ordered]@{ minX = $model.minX; minZ = $model.minZ; width = $model.width; height = $model.height }
 [IO.File]::WriteAllText($file, ($model | ConvertTo-Json -Depth 5 -Compress))
+dotnet run --project "$mod\src\RaidReplay.Tool" -c Release -v q -- pack-map "$replay\$Map"
+if ($LASTEXITCODE -ne 0) { throw 'The heights could not be packed.' }
 Write-Host "$Map is in both mods."
