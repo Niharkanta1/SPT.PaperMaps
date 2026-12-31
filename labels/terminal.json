@@ -1,0 +1,12 @@
+{ "labels": [
+  {"name": "Pump station", "x": 154.4, "z": 261.5, "size": 1},
+  {"name": "Fuel tanks", "x": 161.8, "z": 183.5, "size": 2},
+  {"name": "Seaport terminal", "x": 274.2, "z": -243.7, "size": 1},
+  {"name": "Zubr", "x": -321.3, "z": 72.5, "size": 1},
+  {"name": "Container yard", "x": -109.3, "z": 82.6, "size": 2},
+  {"name": "Rail yard", "x": 25.2, "z": -314.4, "size": 2},
+  {"name": "Container ship", "x": -240.5, "z": 190.2, "size": 3},
+  {"name": "Container ship", "x": -155.1, "z": -132.7, "size": 3},
+  {"name": "Armory", "x": 205.1, "z": -223.6, "size": 1},
+  {"name": "Admin", "x": 106.9, "z": -142.3, "size": 1}
+] }

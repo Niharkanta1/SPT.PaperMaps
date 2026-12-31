@@ -21,10 +21,21 @@ internal sealed class MapView
     private const float ArrowSize = 30;
     private const float IconSize = 30;
     private const float SmallIcon = 22;
+    private const float KillIcon = 19;
+    private const float BodyIcon = 15;
+
+    /// <summary>Signs at the edge: how far from it their middle is, and how far from each other they stand.</summary>
+    private const float EdgeInset = 38;
+    private const float EdgeGap = 50;
 
     /// <summary>Metres per unit of the screen. Below it, small signs have room.</summary>
     private const float CloseBelow = 0.45f;
     private const float LineWidth = 4;
+    private const float ShotWidth = 1.6f;
+    private const float ShotRim = 3.4f;
+
+    /// <summary>Metres up or down at which somebody is on another floor and gets a faint sign.</summary>
+    private const float OtherFloor = 3;
 
     /// <summary>Moonlight on paper. The signs stay brighter than the map, so they can still be read.</summary>
     private static readonly Color NightPaper = new(.42f, .48f, .62f, 1);
@@ -41,9 +52,11 @@ internal sealed class MapView
     private static readonly Color Ink = new(0.13f, 0.1f, 0.08f, 1);
     private static readonly Color Pale = new(0.95f, 0.88f, 0.72f, 1);
     private static readonly Color[] ExitInks = [new(.08f, .42f, .16f, 1), new(.68f, .36f, .02f, 1), new(.42f, .4f, .38f, 1)];
+    private static readonly Color NameInk = new(.1f, .16f, .42f, 1);
     private static readonly Color DangerInk = new(.62f, .1f, .07f, 1);
     private static readonly Color PassageInk = new(.1f, .24f, .45f, 1);
     private static readonly Color TaskInk = new(.45f, .12f, .5f, 1);
+    private static readonly Color AirdropInk = new(.02f, .36f, .42f, 1);
 
     private readonly Texture2D?[] _pictures;
     private readonly Icons _icons = new();
@@ -52,8 +65,14 @@ internal sealed class MapView
     private readonly RectTransform _map;
     private readonly RectTransform _layer;
     private readonly RectTransform _dangerLayer;
+    private readonly RectTransform _nameLayer;
     private readonly RectTransform _markLayer;
     private readonly RectTransform _placeLayer;
+    private readonly RectTransform _peopleLayer;
+    private readonly RectTransform _shotLayer;
+    private readonly List<(RectTransform Node, RawImage Rim, RectTransform Core, RawImage Colour)> _shots = [];
+    private readonly RectTransform _edgeLayer;
+    private readonly List<EdgeSign> _edgeSigns = [];
     private readonly RectTransform _desk;
     private readonly RectTransform _pointer;
     private readonly RectTransform _hintStrip;
@@ -65,9 +84,11 @@ internal sealed class MapView
     private readonly RawImage _shade;
     private readonly RectTransform _arrow;
     private readonly Texture2D _arrowPicture;
+    private readonly Dictionary<int, PersonSign> _people = [];
     private readonly Texture2D _beamPicture = DrawBeam();
     private readonly List<Item> _marks = [];
     private readonly List<Item> _places = [];
+    private readonly List<(PlaceName Name, RectTransform Node)> _names = [];
     private readonly List<(DeskButton Button, RawImage Back, TextMeshProUGUI? Text)> _buttons = [];
     private readonly TMP_FontAsset? _font;
     private Texture2D? _danger;
@@ -105,9 +126,13 @@ internal sealed class MapView
         Turn(_shadePlace.gameObject, false);
         _layer = Node("Layer", _map);
         _dangerLayer = Node("Danger", _layer);
+        _nameLayer = Node("Names", _layer);
         _markLayer = Node("Marks", _layer);
         _placeLayer = Node("Places", _layer);
-        _arrowPicture = DrawArrow();
+        _shotLayer = Node("Shots", _layer);
+        _peopleLayer = Node("People", _layer);
+        _edgeLayer = Node("Edge", _map);
+        _arrowPicture = DrawArrow(ColourOf(PersonKinds.ColourOf(PersonKind.Friend, null)));
         _arrow = Image("You", _map, Color.white, _arrowPicture, out _);
         _arrow.sizeDelta = new Vector2(ArrowSize, ArrowSize);
 
@@ -130,7 +155,10 @@ internal sealed class MapView
             }
             else
             {
-                text = Label(place, button.Text, 18, Ink, TextAlignmentOptions.Center, new Vector2(button.Width, Desk.Height));
+                text = Label(place, Words.Get(button.Text), 18, Ink, TextAlignmentOptions.Center, new Vector2(button.Width - 6, Desk.Height));
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 9;
+                text.fontSizeMax = 18;
             }
 
             _buttons.Add((button, back, text));
@@ -185,6 +213,11 @@ internal sealed class MapView
         _picture.color = Color.Lerp(Color.white, paper, dark);
         _hintBack.color = Pale * _signs;
         _signsOnDesk.ForEach(sign => sign.color = _signs);
+        foreach (int id in _people.Keys.ToArray())
+        {
+            RemovePerson(id);
+        }
+
         return true;
     }
 
@@ -284,11 +317,18 @@ internal sealed class MapView
             _drawnScale = _scale;
             _marks.ForEach(Fit);
             _places.ForEach(Fit);
+            foreach (PersonSign sign in _people.Values)
+            {
+                Fit(sign.Item);
+            }
+
+            FitNames();
         }
 
         Turn(_arrow.gameObject, aim.ShowYou);
         _arrow.anchoredPosition = new Vector2(aim.You.x - _window.X, aim.You.z - _window.Z) * _scale;
         _arrow.localRotation = Quaternion.Euler(0, 0, -aim.Yaw);
+        PointOutside(aim, settings.Directions.Value);
         Shine(aim, inside.height * Mathf.Lerp(.36f, .33f, large));
     }
 
@@ -376,7 +416,7 @@ internal sealed class MapView
 
             if (button.Press == Press.Keep && text is not null)
             {
-                string word = desk.Keep ? "Kept for ever" : "This raid only";
+                string word = Words.Get(desk.Keep ? "Kept for ever" : "This raid only");
                 if (text.text != word)
                 {
                     text.text = word;
@@ -419,6 +459,7 @@ internal sealed class MapView
     public void DrawPlaces(IEnumerable<Place> places, bool taskNames)
     {
         Clear(_places);
+        MakeEdgeSigns(places);
 
         // Exits last, so that they lie on top.
         foreach (Place place in places.OrderBy(place => place.Icon switch { IconKind.Exit => 3, IconKind.Task => 2, IconKind.Passage => 1, _ => 0 }))
@@ -429,6 +470,8 @@ internal sealed class MapView
                 IconKind.Task => TaskInk,
                 IconKind.Passage => PassageInk,
                 IconKind.Mines or IconKind.Sniper => DangerInk,
+                IconKind.OwnKill or IconKind.Body => ColourOf(place.Colour),
+                IconKind.Airdrop => AirdropInk,
                 _ => Ink,
             };
             Item item = AddIcon(_places, _placeLayer, place.Icon, ink, place.At.x, place.At.z, place.Small);
@@ -438,6 +481,229 @@ internal sealed class MapView
             {
                 Name(item.Node, place.Name.Length > 30 ? place.Name[..29] + "..." : place.Name, ink);
             }
+        }
+    }
+
+    /// <summary>Moves the signs of everybody alive. Friends have an arrow and a name, bosses a crown and a name, their guards and other elites a small crown, all others a ring.</summary>
+    /// <param name="height">Yours, in metres.</param>
+    public void ShowPeople(IReadOnlyList<Person> people, float height)
+    {
+        foreach (int id in _people.Keys.Except(people.Select(person => person.Id)).ToArray())
+        {
+            RemovePerson(id);
+        }
+
+        foreach (Person person in people)
+        {
+            if (_people.TryGetValue(person.Id, out PersonSign? sign) && sign.Label != person.Label)
+            {
+                RemovePerson(person.Id);
+                sign = null;
+            }
+
+            if (sign is null)
+            {
+                _people.Add(person.Id, sign = AddPerson(person));
+            }
+
+            sign.Item.Node.anchoredPosition = new Vector2(person.At.x, person.At.z);
+            if (person.Sign is IconKind.Car || (person.Sign is null && person.Kind == PersonKind.Friend))
+            {
+                sign.Picture.rectTransform.localRotation = Quaternion.Euler(0, 0, -person.Yaw);
+            }
+
+            float alpha = person.Sign is null ? Math.Abs(person.At.y - height) > OtherFloor ? .5f : 1 : person.Faint ? .6f : 1;
+            if (sign.Picture.color.a != alpha)
+            {
+                sign.Picture.color = new Color(_signs.r, _signs.g, _signs.b, alpha);
+            }
+        }
+    }
+
+    /// <summary>Thin lines that fade, in the colour of whoever shot, with a dark rim. Call in every frame.</summary>
+    /// <param name="height">Yours, in metres.</param>
+    public void ShowShots(IReadOnlyList<Shot> shots, float height, float now)
+    {
+        while (_shots.Count < shots.Count)
+        {
+            RectTransform node = Image("Shot", _shotLayer, Color.clear, null, out RawImage rim);
+            _shots.Add((node, rim, Image("Core", node, Color.clear, null, out RawImage colour), colour));
+        }
+
+        for (int i = 0; i < _shots.Count; i++)
+        {
+            (RectTransform node, RawImage rim, RectTransform core, RawImage colour) = _shots[i];
+            Turn(node.gameObject, i < shots.Count);
+            if (i >= shots.Count)
+            {
+                continue;
+            }
+
+            Shot shot = shots[i];
+            float yaw = shot.Yaw * Mathf.Deg2Rad, alpha = Mathf.Clamp01(1 - (now - shot.Time) / Shots.Stay) * (Math.Abs(shot.Gun.y - height) > OtherFloor ? .5f : 1);
+            node.anchoredPosition = new Vector2(shot.Gun.x + Mathf.Sin(yaw) * shot.Reach / 2, shot.Gun.z + Mathf.Cos(yaw) * shot.Reach / 2);
+            node.localRotation = Quaternion.Euler(0, 0, 90 - shot.Yaw);
+            node.sizeDelta = new Vector2(shot.Reach, ShotRim / _scale);
+            core.sizeDelta = new Vector2(shot.Reach, ShotWidth / _scale);
+            Color ink = ColourOf(shot.Colour) * _signs;
+            rim.color = new Color(.15f, .12f, .1f, alpha * .55f);
+            colour.color = new Color(ink.r, ink.g, ink.b, alpha);
+        }
+    }
+
+    private PersonSign AddPerson(Person person)
+    {
+        bool friend = person.Sign is null && person.Kind == PersonKind.Friend;
+        Color ink = ColourOf(person.Colour);
+        RectTransform node = Node("Person", _peopleLayer);
+
+        // The name must not turn with the arrow, so the picture has a node of its own.
+        RectTransform icon = Image("Icon", node, _signs, person.Sign is { } kind ? _icons.Get(kind, ink) : friend ? _arrowPicture : _icons.Get(person.Kind is PersonKind.Boss or PersonKind.Elite ? IconKind.Boss : IconKind.Person, ink, true), out RawImage picture);
+        float size = person.Sign is not null ? IconSize : person.Kind is PersonKind.Friend or PersonKind.Boss ? 26 : SmallIcon;
+        icon.sizeDelta = new Vector2(size, size);
+        if (person.Label is { } label)
+        {
+            Name(node, label, Ink);
+        }
+        else if (person.Kind is PersonKind.Friend or PersonKind.Boss)
+        {
+            string name = friend ? PersonKinds.LastName(person.Name) : person.Name;
+            Name(node, name.Length > 0 ? name : People.NameOf(person.Kind), Ink);
+        }
+
+        var item = new Item(node, -1);
+        Fit(item);
+        return new PersonSign(item, picture, person.Label);
+    }
+
+    private static Color ColourOf(int colour) => new((colour >> 16) / 255f, ((colour >> 8) & 255) / 255f, (colour & 255) / 255f, 1);
+
+    private void RemovePerson(int id)
+    {
+        if (_people.Remove(id, out PersonSign? sign))
+        {
+            UnityEngine.Object.Destroy(sign.Item.Node.gameObject);
+        }
+    }
+
+    /// <summary>One sign for each open exit and each task. A task with several places points at the nearest one.</summary>
+    private void MakeEdgeSigns(IEnumerable<Place> places)
+    {
+        _edgeSigns.ForEach(sign => UnityEngine.Object.Destroy(sign.Node.gameObject));
+        _edgeSigns.Clear();
+        foreach (IGrouping<(IconKind Icon, string Name), Place> group in places.Where(place => place.Icon == IconKind.Task || place is { Icon: IconKind.Exit, State: ExitState.Open }).GroupBy(place => (place.Icon, place.Name)).OrderBy(group => group.Key.Icon))
+        {
+            Color ink = group.Key.Icon == IconKind.Exit ? ExitInks[(int)ExitState.Open] : TaskInk;
+            RectTransform node = Node("Outside", _edgeLayer);
+            RectTransform icon = Image("Icon", node, _signs, _icons.Get(group.Key.Icon, ink), out _);
+            icon.sizeDelta = new Vector2(IconSize, IconSize);
+            RectTransform arrow = Image("Arrow", node, _signs, _icons.Get(IconKind.Toward, ink), out _);
+            arrow.sizeDelta = new Vector2(SmallIcon, SmallIcon);
+            RectTransform strip = Image("Strip", node, new Color(Pale.r * _signs.r, Pale.g * _signs.g, Pale.b * _signs.b, .82f), null, out _);
+            TextMeshProUGUI text = Label(strip, "", 14, ink, TextAlignmentOptions.Center, new Vector2(100, 18));
+            Turn(node.gameObject, false);
+            _edgeSigns.Add(new EdgeSign([.. group], node, arrow, strip, text));
+        }
+    }
+
+    /// <summary>Exits and tasks outside the shown part stand at its edge and point at their place.</summary>
+    private void PointOutside(MapAim aim, bool wanted)
+    {
+        float wide = _window.Width * _scale / 2, high = _window.Height * _scale / 2;
+        (float X, float Y) you = aim.ShowYou ? OnMap(aim.You) : (0, 0);
+        var outside = new List<(EdgeSign Sign, Place Place, (float X, float Y) To)>();
+        foreach (EdgeSign sign in _edgeSigns)
+        {
+            Place? nearest = null;
+            float least = float.MaxValue;
+            foreach (Place place in sign.Places)
+            {
+                (float X, float Y) at = OnMap(place.At);
+                if (Math.Abs(at.X) < wide - 8 && Math.Abs(at.Y) < high - 8)
+                {
+                    nearest = null;
+                    break;
+                }
+
+                float far = new Vector2(at.X - you.X, at.Y - you.Y).sqrMagnitude;
+                if (far < least)
+                {
+                    (nearest, least) = (place, far);
+                }
+            }
+
+            sign.Shown = null;
+            if (wanted && nearest is not null && wide > 2 * EdgeInset && high > 2 * EdgeInset)
+            {
+                outside.Add((sign, nearest, OnMap(nearest.At)));
+            }
+        }
+
+        (wide, high) = (wide - EdgeInset, high - EdgeInset);
+        (float X, float Y)?[] spots = EdgeSigns.Arrange([.. outside.Select(one => EdgeSigns.Cross(you, one.To, wide, high))], wide, high, EdgeGap);
+        for (int i = 0; i < spots.Length; i++)
+        {
+            if (spots[i] is not { } spot)
+            {
+                continue;
+            }
+
+            (EdgeSign sign, Place place, (float X, float Y) to) = outside[i];
+            sign.Shown = place;
+            sign.Node.anchoredPosition = new Vector2(spot.X, spot.Y);
+            float turn = EdgeSigns.Turn(spot, to);
+            sign.Arrow.localRotation = Quaternion.Euler(0, 0, turn);
+            sign.Arrow.anchoredPosition = (Vector2)(Quaternion.Euler(0, 0, turn) * new Vector3(0, 25, 0));
+
+            // The distance stands on the side away from the arrow.
+            sign.Strip.anchoredPosition = new Vector2(0, to.Y < spot.Y ? 24 : -24);
+            int metres = aim.ShowYou ? EdgeSigns.Rounded(new Vector2(place.At.x - aim.You.x, place.At.z - aim.You.z).magnitude) : -1;
+            Turn(sign.Strip.gameObject, metres >= 0);
+            if (metres >= 0 && metres != sign.Metres)
+            {
+                sign.Metres = metres;
+                sign.Text.text = $"{metres} m";
+                sign.Strip.sizeDelta = new Vector2(sign.Text.GetPreferredValues(sign.Text.text).x + 8, 17);
+            }
+        }
+
+        _edgeSigns.ForEach(sign => Turn(sign.Node.gameObject, sign.Shown is not null));
+    }
+
+    private (float X, float Y) OnMap(Vector3 at) => ((at.x - _window.X) * _scale, (at.z - _window.Z) * _scale);
+
+    /// <returns>The place outside the map whose sign at the edge is below the pointer, or null.</returns>
+    public Place? OutsideAt(Vector2 pointer) => _edgeSigns.Find(sign => sign.Shown is not null && (sign.Node.anchoredPosition + Origin - pointer).sqrMagnitude < 22 * 22)?.Shown;
+
+    /// <summary>Writes the names of places below all signs.</summary>
+    public void DrawNames(IEnumerable<PlaceName> names)
+    {
+        _names.ForEach(entry => UnityEngine.Object.Destroy(entry.Node.gameObject));
+        _names.Clear();
+        foreach (PlaceName name in names)
+        {
+            float size = name.Size switch { 1 => 20, 2 => 16, _ => 13 };
+
+            // Streets are written on the road itself, everything else on a slip of paper.
+            Color paper = name.Street ? Color.clear : new Color(Pale.r * _signs.r, Pale.g * _signs.g, Pale.b * _signs.b, .78f);
+            RectTransform slip = Image("Name", _nameLayer, paper, null, out _);
+            string word = Words.Place(name.Name);
+            TextMeshProUGUI text = Label(slip, word, size, NameInk, TextAlignmentOptions.Center, new Vector2(400, size + 6));
+            Place(slip, new Vector2(name.X, name.Z), new Vector2(text.GetPreferredValues(word).x + 10, size + 5), Quaternion.Euler(0, 0, name.Turn));
+            _names.Add((name, slip));
+        }
+
+        FitNames();
+    }
+
+    /// <summary>Names keep their size on the screen, and those without room are hidden.</summary>
+    private void FitNames()
+    {
+        bool[] shown = PlaceNames.Choose([.. _names.Select(entry => entry.Name)], [.. _names.Select(entry => (entry.Node.sizeDelta.x, entry.Node.sizeDelta.y))], MetresPerUnit);
+        for (int i = 0; i < shown.Length; i++)
+        {
+            _names[i].Node.localScale = new Vector3(1 / _scale, 1 / _scale, 1);
+            Turn(_names[i].Node.gameObject, shown[i]);
         }
     }
 
@@ -521,9 +787,16 @@ internal sealed class MapView
 
     private Item AddIcon(List<Item> items, RectTransform layer, IconKind kind, Color ink, float x, float z, bool small = false)
     {
-        RectTransform node = Image(kind.ToString(), layer, _signs, _icons.Get(kind, ink), out _);
+        RectTransform node = Image(kind.ToString(), layer, _signs, _icons.Get(kind, ink, kind is IconKind.OwnKill or IconKind.Body), out _);
         node.anchoredPosition = new Vector2(x, z);
-        node.sizeDelta = small || kind is IconKind.Mines or IconKind.Sniper ? new Vector2(SmallIcon, SmallIcon) : new Vector2(IconSize, IconSize);
+        float size = kind switch
+        {
+            IconKind.OwnKill => KillIcon,
+            IconKind.Body => BodyIcon,
+            IconKind.Mines or IconKind.Sniper => SmallIcon,
+            _ => small ? SmallIcon : IconSize,
+        };
+        node.sizeDelta = new Vector2(size, size);
         var item = new Item(node, -1, small);
         items.Add(item);
         Fit(item);
@@ -607,8 +880,8 @@ internal sealed class MapView
         return place;
     }
 
-    /// <summary>An arrow head in red ink with a dark outline, pointing up.</summary>
-    private static Texture2D DrawArrow()
+    /// <summary>An arrow head with a dark outline, pointing up.</summary>
+    private static Texture2D DrawArrow(Color ink)
     {
         const int size = 64;
         var picture = new Texture2D(size, size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
@@ -620,7 +893,7 @@ internal sealed class MapView
                 // How far a point lies inside the two long sides and the notch at the back, in pixels.
                 float dx = Mathf.Abs(x + 0.5f - size / 2f), inside = Mathf.Min((58 - y) * 0.39f - dx * 0.92f, (y - 8) * 0.86f - (size / 2f - 8 - dx) * 0.42f + 2);
                 float red = Mathf.Clamp01(inside - 4), all = Mathf.Clamp01(inside);
-                pixels[y * size + x] = new Color(Mathf.Lerp(0.15f, 0.72f, red), Mathf.Lerp(0.12f, 0.12f, red), Mathf.Lerp(0.1f, 0.1f, red), all);
+                pixels[y * size + x] = new Color(Mathf.Lerp(0.15f, ink.r, red), Mathf.Lerp(0.12f, ink.g, red), Mathf.Lerp(0.1f, ink.b, red), all);
             }
         }
 
@@ -628,6 +901,16 @@ internal sealed class MapView
         picture.Apply(false, true);
         return picture;
     }
+
+    /// <summary>A sign at the edge for an exit or a task.</summary>
+    private sealed record EdgeSign(Place[] Places, RectTransform Node, RectTransform Arrow, RectTransform Strip, TextMeshProUGUI Text)
+    {
+        public Place? Shown { get; set; }
+
+        public int Metres { get; set; } = -1;
+    }
+
+    private sealed record PersonSign(Item Item, RawImage Picture, string? Label);
 
     /// <param name="Length">Of a line in metres; below zero for an icon.</param>
     private sealed record Item(RectTransform Node, float Length, bool Small = false);

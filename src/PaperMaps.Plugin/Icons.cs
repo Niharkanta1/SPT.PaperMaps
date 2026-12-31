@@ -19,6 +19,15 @@ internal enum IconKind
     Switch,
     Gun,
     Pointer,
+    Toward,
+    OwnKill,
+    Body,
+    Airdrop,
+    Person,
+    Boss,
+    Car,
+    CarStop,
+    Train,
 }
 
 /// <summary>Our own small pictures, drawn as pen strokes with a light rim, so that they can be read on every ground.</summary>
@@ -43,15 +52,33 @@ internal sealed class Icons
         [IconKind.Switch] = [[-.5f, -.62f, .5f, -.62f, .5f, -.2f, -.5f, -.2f, -.5f, -.62f], [0, -.2f, .34f, .5f], [.34f, .5f, .4f, .62f]],
         [IconKind.Gun] = [[-.7f, .2f, .74f, .38f], [-.7f, .2f, -.66f, -.04f, -.2f, .02f], [-.1f, .2f, -.46f, -.64f], [-.1f, .2f, .3f, -.64f], [-.1f, .2f, -.08f, -.5f]],
         [IconKind.Pointer] = [[0, -.2f, 0, -.7f], [0, .2f, 0, .7f], [-.2f, 0, -.7f, 0], [.2f, 0, .7f, 0]],
+        [IconKind.Toward] = [[-.56f, -.3f, 0, .42f, .56f, -.3f]],
+        [IconKind.OwnKill] = Skull,
+        [IconKind.Body] = Skull,
+        [IconKind.Airdrop] = [[-.7f, .16f, -.58f, .5f, -.3f, .68f, 0, .74f, .3f, .68f, .58f, .5f, .7f, .16f, -.7f, .16f], [-.7f, .16f, -.24f, -.3f], [.7f, .16f, .24f, -.3f], [-.28f, -.3f, .28f, -.3f, .28f, -.7f, -.28f, -.7f, -.28f, -.3f]],
+        [IconKind.Person] = [[.4f, 0, .283f, .283f, 0, .4f, -.283f, .283f, -.4f, 0, -.283f, -.283f, 0, -.4f, .283f, -.283f, .4f, 0], [.18f, 0, 0, .18f, -.18f, 0, 0, -.18f, .18f, 0], [0, 0, 0, .01f]],
+        [IconKind.Boss] = [[-.62f, -.42f, -.7f, .38f, -.3f, .02f, 0, .6f, .3f, .02f, .7f, .38f, .62f, -.42f, -.62f, -.42f]],
+
+        // From above, with its gun forwards, because it turns with the car.
+        [IconKind.Car] = [[-.36f, -.7f, -.4f, .3f, -.22f, .56f, .22f, .56f, .4f, .3f, .36f, -.7f, -.36f, -.7f], [.17f, -.1f, 0, .08f, -.17f, -.1f, 0, -.28f, .17f, -.1f], [0, .08f, 0, .82f]],
+        [IconKind.CarStop] = [[-.34f, -.72f, -.34f, .7f, .5f, .7f, .5f, .1f, -.34f, .1f], [-.06f, .4f, .22f, .4f]],
+        [IconKind.Train] = [[-.74f, -.34f, .74f, -.34f, .62f, .1f, -.12f, .1f, -.12f, .56f, -.74f, .56f, -.74f, -.34f], [.38f, .1f, .38f, .48f], [-.44f, -.58f, -.43f, -.58f], [0, -.58f, .01f, -.58f], [.44f, -.58f, .45f, -.58f]],
     };
 
-    private readonly Dictionary<(IconKind, Color), Texture2D> _made = [];
+    private static float[][] Skull =>
+    [
+        [-.34f, -.28f, -.6f, .02f, -.58f, .38f, -.32f, .64f, 0, .72f, .32f, .64f, .58f, .38f, .6f, .02f, .34f, -.28f, .3f, -.66f, -.3f, -.66f, -.34f, -.28f],
+        [-.25f, .14f, -.24f, .14f], [.24f, .14f, .25f, .14f], [0, -.4f, 0, -.62f],
+    ];
 
-    public Texture2D Get(IconKind kind, Color ink)
+    private readonly Dictionary<(IconKind, Color, bool), Texture2D> _made = [];
+
+    /// <param name="dark">A dark rim instead of one like paper, for light colours.</param>
+    public Texture2D Get(IconKind kind, Color ink, bool dark = false)
     {
-        if (!_made.TryGetValue((kind, ink), out Texture2D? picture))
+        if (!_made.TryGetValue((kind, ink, dark), out Texture2D? picture))
         {
-            _made.Add((kind, ink), picture = Draw(Strokes[kind], ink));
+            _made.Add((kind, ink, dark), picture = Draw(Strokes[kind], ink, dark ? new Color(.15f, .12f, .1f, 1) : new Color(.96f, .9f, .76f, 1)));
         }
 
         return picture;
@@ -67,7 +94,7 @@ internal sealed class Icons
         _made.Clear();
     }
 
-    private static Texture2D Draw(float[][] strokes, Color ink)
+    private static Texture2D Draw(float[][] strokes, Color ink, Color edge)
     {
         var picture = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
         var pixels = new Il2CppStructArray<Color32>(Size * Size);
@@ -86,7 +113,7 @@ internal sealed class Icons
 
                 // Pixels from the edge of the stroke, and from the edge of its rim.
                 float inside = Math.Clamp((.095f - least) * Size / 2 + .5f, 0, 1), rim = Math.Clamp((.21f - least) * Size / 2 + .5f, 0, 1);
-                Color color = Color.Lerp(new Color(.96f, .9f, .76f, 1), ink, inside);
+                Color color = Color.Lerp(edge, ink, inside);
                 color.a = Math.Max(inside, rim * .85f);
                 pixels[y * Size + x] = color;
             }

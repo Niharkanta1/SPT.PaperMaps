@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><IsPackable>false</IsPackable></PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\PaperMaps.Plugin\MapSheets.cs;..\PaperMaps.Plugin\Marks.cs;..\PaperMaps.Plugin\Board.cs;..\PaperMaps.Plugin\MapState.cs;..\PaperMaps.Plugin\DangerSheet.cs;..\PaperMaps.Plugin\Night.cs" />
+    <Compile Include="..\PaperMaps.Plugin\MapSheets.cs;..\PaperMaps.Plugin\Marks.cs;..\PaperMaps.Plugin\Board.cs;..\PaperMaps.Plugin\MapState.cs;..\PaperMaps.Plugin\DangerSheet.cs;..\PaperMaps.Plugin\Night.cs;..\PaperMaps.Plugin\PlaceNames.cs;..\PaperMaps.Plugin\Words.cs;..\PaperMaps.Plugin\EdgeSigns.cs;..\PaperMaps.Plugin\PersonKinds.cs;..\PaperMaps.Plugin\TrainTimes.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />

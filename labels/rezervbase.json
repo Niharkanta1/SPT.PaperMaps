@@ -1,0 +1,18 @@
+{ "labels": [
+  {"name": "Train station", "x": 149.9, "z": -131.8, "size": 1},
+  {"name": "White Bishop", "x": -68.3, "z": -28.4, "size": 1},
+  {"name": "Black Bishop", "x": -133.7, "z": -15.2, "size": 1},
+  {"name": "White Knight", "x": 74.2, "z": -29.2, "size": 1},
+  {"name": "Black Knight", "x": 11.1, "z": -7.8, "size": 1},
+  {"name": "White King", "x": -48.2, "z": 17.0, "size": 1},
+  {"name": "Black Pawn", "x": -155.4, "z": 54.1, "size": 1},
+  {"name": "White Pawn", "x": -96.9, "z": 91.3, "size": 1},
+  {"name": "Dome", "x": -5.0, "z": 173.2, "size": 1},
+  {"name": "Crashed helicopter", "x": -117.5, "z": 36.2, "size": 2},
+  {"name": "K1", "x": 12.5, "z": -76.0, "size": 2},
+  {"name": "K2", "x": 44.1, "z": -84.7, "size": 2},
+  {"name": "K3", "x": 6.4, "z": -97.0, "size": 2},
+  {"name": "K4", "x": 38.1, "z": -105.8, "size": 2},
+  {"name": "K5", "x": 0.4, "z": -118.1, "size": 2},
+  {"name": "K6", "x": 32.0, "z": -126.9, "size": 2}
+] }

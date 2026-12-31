@@ -1,0 +1,10 @@
+{ "labels": [
+  {"name": "Elemental Global", "x": 109.3, "z": -89.0, "size": 2},
+  {"name": "Skyside", "x": 144.0, "z": 12.2, "size": 1},
+  {"name": "TerraGroup", "x": -40.6, "z": 36.0, "size": 1},
+  {"name": "Fusion", "x": 118.9, "z": 129.7, "size": 1},
+  {"name": "Empire", "x": 38.6, "z": 151.1, "size": 1},
+  {"name": "Capital Insight", "x": 119.7, "z": 282.8, "size": 1},
+  {"name": "Nakatani", "x": 7.0, "z": 327.2, "size": 1},
+  {"name": "Park", "x": 18.4, "z": 63.7, "size": 2}
+] }

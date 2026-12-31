@@ -15,6 +15,7 @@ Copy-Map "$Large\output\paper\$Map" "$PSScriptRoot\output\paper-full\$Map"
 & "$PSScriptRoot\shrink-maps.ps1" "$PSScriptRoot\output\paper-full\$Map" "$PSScriptRoot\src\PaperMaps.Plugin\maps\$Map"
 Copy-Map "$PSScriptRoot\output\model\$Map" "$replay\$Map"
 Copy-Item "$PSScriptRoot\output\scan\$Map\*.jpg", "$PSScriptRoot\output\scan\$Map\map.json" "$replay\$Map" -Force
+Copy-Item "$PSScriptRoot\labels\$Map.json" "$replay\$Map\labels.json" -Force
 # The pictures show exactly the area of the model.
 $file = "$replay\$Map\model.json"; $model = Get-Content $file -Raw | ConvertFrom-Json
 $model.sheet = [ordered]@{ minX = $model.minX; minZ = $model.minZ; width = $model.width; height = $model.height }

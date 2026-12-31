@@ -270,3 +270,61 @@ public class NightTests
     [InlineData("laboratory", 2, 0)]
     public void The_map_is_dark_at_night(string map, float hour, float dark) => Assert.Equal(dark, Night.Of(map, hour), 0.001f);
 }
+
+public class PlaceNameTests
+{
+    [Fact]
+    public void A_name_of_a_floor_shows_on_that_floor_and_outside_only_when_wanted()
+    {
+        var shop = new PlaceName("Kiba", 0, 0, Floor: 27.1f);
+        Assert.True(shop.IsOn(27.09f));
+        Assert.False(shop.IsOn(36.6f));
+        Assert.False(shop.IsOn(null));
+        Assert.True((shop with { Roof = true }).IsOn(null));
+        Assert.True(new PlaceName("Sawmill", 0, 0).IsOn(null));
+        Assert.True(new PlaceName("Sawmill", 0, 0).IsOn(3));
+    }
+
+    [Fact]
+    public void Smaller_names_come_when_the_map_is_closer()
+    {
+        PlaceName[] names = [new("A", 0, 0, 1), new("B", 500, 0, 2), new("C", 1000, 0, 3)];
+        (float, float)[] rooms = [(60, 20), (60, 20), (60, 20)];
+        Assert.Equal([true, false, false], PlaceNames.Choose(names, rooms, 1.5f));
+        Assert.Equal([true, true, false], PlaceNames.Choose(names, rooms, 0.8f));
+        Assert.Equal([true, true, true], PlaceNames.Choose(names, rooms, 0.3f));
+    }
+
+    [Fact]
+    public void A_name_that_would_cover_a_larger_one_waits_until_there_is_room()
+    {
+        PlaceName[] names = [new("Resort", 0, 0, 1), new("Wing", 0, 20, 2), new("Street", 60, 0, 2, Turn: 90)];
+        (float, float)[] rooms = [(80, 20), (80, 20), (80, 20)];
+        Assert.Equal([true, false, true], PlaceNames.Choose(names, rooms, 0.9f));
+        Assert.Equal([true, true, true], PlaceNames.Choose(names, rooms, 0.4f));
+    }
+
+    [Fact]
+    public void Every_file_of_names_can_be_read_and_lies_on_its_map()
+    {
+        string root = AppContext.BaseDirectory;
+        while (!Directory.Exists(Path.Combine(root, "labels")))
+        {
+            root = Path.GetDirectoryName(root)!;
+        }
+
+        foreach (string file in Directory.GetFiles(Path.Combine(root, "labels"), "*.json"))
+        {
+            MapSheets sheets = MapSheets.Load(Path.Combine(root, "src", "PaperMaps.Plugin", "maps", Path.GetFileNameWithoutExtension(file)))!;
+            List<PlaceName> names = PlaceNames.Load(file);
+            Assert.NotEmpty(names);
+            Assert.All(names, name =>
+            {
+                Assert.InRange(name.X, sheets.MinX, sheets.MinX + sheets.Width);
+                Assert.InRange(name.Z, sheets.MinZ, sheets.MinZ + sheets.Height);
+                Assert.InRange(name.Size, 1, 3);
+                Assert.True(sheets.Images.Exists(sheet => name.IsOn(sheet.Floor)), $"{name.Name} in {file} is on no sheet");
+            });
+        }
+    }
+}

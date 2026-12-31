@@ -20,7 +20,7 @@ if ($LASTEXITCODE -ne 0) { throw 'The build of the server part failed.' }
 if (-not $Install) { Write-Host 'All checks passed. Nothing was copied. Use -Install to copy.'; return }
 New-Item -ItemType Directory -Force -Path $target | Out-Null
 Copy-Item (Join-Path $source 'bin\Release\net10.0\PaperMaps.dll') $target -Force
-Copy-Item (Join-Path $source 'maps') $target -Recurse -Force
+Copy-Item (Join-Path $source 'maps'), (Join-Path $PSScriptRoot 'labels'), (Join-Path $PSScriptRoot 'languages') $target -Recurse -Force
 New-Item -ItemType Directory -Force -Path $server | Out-Null
 Copy-Item (Join-Path $PSScriptRoot 'src\PaperMaps.Server\bin\Release\net10.0\PaperMaps.Server.dll') $server -Force
 Write-Host "Installed to $target and $server"

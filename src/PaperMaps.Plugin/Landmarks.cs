@@ -46,8 +46,8 @@ internal sealed class Landmarks(MapSheets sheets, Settings settings, Action<stri
             {
                 Ready = _drawing.Result;
                 _fixed.AddRange(Ready.Signs.Select(sign => sign.Kind == DangerKind.Mines
-                    ? new Place(IconKind.Mines, "Minefield", "keep out", new Vector3(sign.X, 0, sign.Z))
-                    : new Place(IconKind.Sniper, "Snipers", "they shoot at everybody who comes here", new Vector3(sign.X, 0, sign.Z))));
+                    ? new Place(IconKind.Mines, Words.Get("Minefield"), Words.Get("keep out"), new Vector3(sign.X, 0, sign.Z))
+                    : new Place(IconKind.Sniper, Words.Get("Snipers"), Words.Get("they shoot at everybody who comes here"), new Vector3(sign.X, 0, sign.Z))));
             }
             else
             {
@@ -79,7 +79,7 @@ internal sealed class Landmarks(MapSheets sheets, Settings settings, Action<stri
         {
             if (_keys.Contains(key) && door != null && door.DoorState == EDoorState.Locked)
             {
-                found.Add(new Place(IconKind.Key, "Locked", $"you carry {Places.Text(key + " Name")}", at) { Small = true });
+                found.Add(new Place(IconKind.Key, Words.Get("Locked"), Words.With("you carry {0}", Places.Text(key + " Name")), at) { Small = true });
             }
         }
     }
@@ -101,7 +101,7 @@ internal sealed class Landmarks(MapSheets sheets, Settings settings, Action<stri
                     if (passage.parameters is { active: true } about)
                     {
                         string map = Places.Text(about.target + " Name"), text = Places.Text(about.description ?? "");
-                        _fixed.Add(new Place(IconKind.Passage, map.EndsWith(" Name", StringComparison.Ordinal) ? text : map, "Way to another map", passage.transform.position));
+                        _fixed.Add(new Place(IconKind.Passage, map.EndsWith(" Name", StringComparison.Ordinal) ? text : map, Words.Get("Way to another map"), passage.transform.position));
                     }
                 }
 
@@ -121,7 +121,7 @@ internal sealed class Landmarks(MapSheets sheets, Settings settings, Action<stri
                 {
                     if (lever.ExfiltrationPoint is { } exit && exit != null && exit.Settings?.Name is { Length: > 0 } name)
                     {
-                        _fixed.Add(new Place(IconKind.Switch, "Switch", $"for the exit {Places.Text(name)}", lever.transform.position) { Small = true });
+                        _fixed.Add(new Place(IconKind.Switch, Words.Get("Switch"), Words.With("for the exit {0}", Places.Text(name)), lever.transform.position) { Small = true });
                     }
                 }
 
@@ -129,7 +129,7 @@ internal sealed class Landmarks(MapSheets sheets, Settings settings, Action<stri
             case 4 when settings.Details.Value:
                 foreach (StationaryWeapon gun in All<StationaryWeapon>())
                 {
-                    _fixed.Add(new Place(IconKind.Gun, "Mounted gun", gun.Template is { Length: > 0 } kind && Places.Text(kind + " Name") is var called && !called.EndsWith(" Name", StringComparison.Ordinal) ? called : "", gun.transform.position) { Small = true });
+                    _fixed.Add(new Place(IconKind.Gun, Words.Get("Mounted gun"), gun.Template is { Length: > 0 } kind && Places.Text(kind + " Name") is var called && !called.EndsWith(" Name", StringComparison.Ordinal) ? called : "", gun.transform.position) { Small = true });
                 }
 
                 break;
@@ -138,7 +138,7 @@ internal sealed class Landmarks(MapSheets sheets, Settings settings, Action<stri
                 {
                     foreach ((float x, float z, int count) in DangerSheet.Groups([.. All<MineDirectional>().Select(mine => mine.transform.position).Select(at => (at.x, at.z))], MinesTogether))
                     {
-                        _fixed.Add(new Place(IconKind.Mines, count == 1 ? "A mine" : $"{count} mines", "watch your step", new Vector3(x, 0, z)) { Small = true });
+                        _fixed.Add(new Place(IconKind.Mines, count == 1 ? Words.Get("A mine") : Words.With("{0} mines", count.ToString()), Words.Get("watch your step"), new Vector3(x, 0, z)) { Small = true });
                     }
                 }
 

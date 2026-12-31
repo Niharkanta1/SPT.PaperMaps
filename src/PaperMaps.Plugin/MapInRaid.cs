@@ -6,11 +6,12 @@ using UnityEngine;
 namespace PaperMaps;
 
 /// <summary>Loads the sheets before a raid starts, follows the keys and the mouse, and tells the view what to show.</summary>
-internal sealed class MapInRaid(Settings settings, string maps, string notes, ManualLogSource log)
+internal sealed class MapInRaid(Settings settings, string maps, string labels, string languages, string notes, ManualLogSource log)
 {
     private const float RoofReach = 80;
     private const float LookEvery = 0.4f;
     private const float ReadPlacesEvery = 3;
+    private const float ReadPeopleEvery = 0.1f;
     private const float NearMetres = 260;
     private const float ZoomStep = 1.4f;
     private const float WheelStep = 1.2f;
@@ -30,8 +31,15 @@ internal sealed class MapInRaid(Settings settings, string maps, string notes, Ma
     private MarkBook _book = new();
     private Places? _places;
     private Landmarks? _landmarks;
+    private People? _people;
+    private Shots? _shots;
+    private Vehicles? _vehicles;
+    private List<Person> _persons = [];
+    private float _nextPeople;
     private Sharing? _sharing;
     private List<Place> _shown = [];
+    private List<PlaceName> _names = [];
+    private (int Sheet, bool Shown)? _drawnNames;
     private string _folder = "";
     private string _map = "";
     private bool _broken;
@@ -104,6 +112,7 @@ internal sealed class MapInRaid(Settings settings, string maps, string notes, Ma
         {
             _state.Close();
             _view.Hide();
+            _shots?.Watch(false, Time.unscaledTime);
             Controls.Held = false;
             return;
         }
@@ -115,8 +124,9 @@ internal sealed class MapInRaid(Settings settings, string maps, string notes, Ma
             _landmarks.Taken();
         }
 
+        Follow(world!, you);
         FollowKeys();
-        _sharing?.EveryFrame(_book, _map, you.Profile?.CorrectedNickname ?? "Teammate", _state.Size != MapSize.Closed, Time.unscaledTime);
+        _sharing?.EveryFrame(_book, _map, you.Profile?.CorrectedNickname ?? Words.Get("Teammate"), _state.Size != MapSize.Closed, Time.unscaledTime);
         if (_view.Slide(_state.Size, settings.Seconds.Value, Time.unscaledDeltaTime))
         {
             Show(world!, you, _sheets, _view);
@@ -183,15 +193,95 @@ internal sealed class MapInRaid(Settings settings, string maps, string notes, Ma
         {
             _drawnMarks = -1;
             _drawnPlaces = "";
+            _drawnNames = null;
             _nextPlaces = 0;
         }
 
         ReadPlaces(world, you, view);
+        ShowPeople(world, at.y, view);
+        view.ShowShots(_shots?.Read(Time.unscaledTime) ?? [], at.y, Time.unscaledTime);
+        if (_drawnNames != (_sheet, settings.Names.Value))
+        {
+            _drawnNames = (_sheet, settings.Names.Value);
+            view.DrawNames(_names.Where(name => settings.Names.Value && name.IsOn(sheets.Images[_sheet].Floor)));
+        }
+
         if (_drawnMarks != _book.Version)
         {
             _drawnMarks = _book.Version;
             view.DrawMarks(_book, _line, _desk.Colour);
         }
+    }
+
+    private void Follow(GameWorld world, Player you)
+    {
+        try
+        {
+            _people?.Watch(world, you, Time.unscaledTime);
+            _shots?.Watch(_state.Size != MapSize.Closed, Time.unscaledTime);
+        }
+        catch (Exception error)
+        {
+            LosePeople(error);
+        }
+    }
+
+    private void ShowPeople(GameWorld world, float height, MapView view)
+    {
+        if ((_people is null && _vehicles is null) || Time.unscaledTime < _nextPeople)
+        {
+            return;
+        }
+
+        _nextPeople = Time.unscaledTime + ReadPeopleEvery;
+        try
+        {
+            _persons = _people?.Read() ?? [];
+        }
+        catch (Exception error)
+        {
+            LosePeople(error);
+        }
+
+        try
+        {
+            _vehicles?.AddTo(_persons, world, Time.unscaledTime);
+        }
+        catch (Exception error)
+        {
+            LoseVehicles(error);
+        }
+
+        view.ShowPeople(_persons, height);
+    }
+
+    private void LoseVehicles(Exception error)
+    {
+        _vehicles = null;
+        log.LogWarning($"The BTR and the train are off in this raid: {error}");
+    }
+
+    private void LosePeople(Exception error)
+    {
+        CloseShots();
+        _people = null;
+        _persons = [];
+        _view?.ShowPeople(_persons, 0);
+        log.LogWarning($"People, bodies and airdrops are off in this raid: {error}");
+    }
+
+    private void CloseShots()
+    {
+        try
+        {
+            _shots?.Close();
+        }
+        catch (Exception error)
+        {
+            log.LogWarning($"Listening to shots did not end cleanly: {error.Message}");
+        }
+
+        _shots = null;
     }
 
     private void ReadPlaces(GameWorld world, Player you, MapView view)
@@ -213,8 +303,26 @@ internal sealed class MapInRaid(Settings settings, string maps, string notes, Ma
             log.LogWarning($"Doors and signs are off in this raid: {error}");
         }
 
+        try
+        {
+            _people?.AddTo(_shown, world);
+        }
+        catch (Exception error)
+        {
+            LosePeople(error);
+        }
+
+        try
+        {
+            _vehicles?.AddTo(_shown, world);
+        }
+        catch (Exception error)
+        {
+            LoseVehicles(error);
+        }
+
         bool names = _state.Size == MapSize.Full;
-        string all = names + string.Join('|', _shown.Select(place => FormattableString.Invariant($"{place.Name};{place.State};{place.At.x:F0};{place.At.z:F0}")));
+        string all = names + string.Join('|', _shown.Select(place => FormattableString.Invariant($"{place.Icon};{place.Name};{place.State};{place.At.x:F0};{place.At.z:F0}")));
         if (all != _drawnPlaces)
         {
             _drawnPlaces = all;
@@ -261,7 +369,7 @@ internal sealed class MapInRaid(Settings settings, string maps, string notes, Ma
         {
             if (!_book.Add(Desk.KindOf(_desk.Tool), _desk.Colour, [x, z], _desk.Keep))
             {
-                return "The map is full. Erase something first.";
+                return Words.Get("The map is full. Erase something first.");
             }
         }
 
@@ -345,26 +453,27 @@ internal sealed class MapInRaid(Settings settings, string maps, string notes, Ma
             {
                 Press.Tool => (Tool)button.Value switch
                 {
-                    Tool.Move => "Move the map. The right mouse button always does that, the wheel zooms.",
-                    Tool.Line => "Draw a line: hold the left mouse button.",
-                    Tool.Cross => "Put a cross.",
-                    Tool.Danger => "Mark a danger.",
-                    Tool.Loot => "Mark loot.",
-                    Tool.Meet => "Mark a place to meet.",
-                    Tool.Watch => "Mark a place to watch.",
-                    _ => "Erase your own marks: hold the left mouse button.",
+                    Tool.Move => Words.Get("Move the map. The right mouse button always does that, the wheel zooms."),
+                    Tool.Line => Words.Get("Draw a line: hold the left mouse button."),
+                    Tool.Cross => Words.Get("Put a cross."),
+                    Tool.Danger => Words.Get("Mark a danger."),
+                    Tool.Loot => Words.Get("Mark loot."),
+                    Tool.Meet => Words.Get("Mark a place to meet."),
+                    Tool.Watch => Words.Get("Mark a place to watch."),
+                    _ => Words.Get("Erase your own marks: hold the left mouse button."),
                 },
-                Press.Colour => "The colour of your next marks.",
-                Press.Keep => _desk.Keep ? "Your next marks are still there in later raids." : "Your next marks are gone after this raid.",
-                Press.Undo => "Take away your last mark of this raid.",
-                Press.Centre => "Show the place where you are.",
-                _ => "Zoom. The wheel does that too.",
+                Press.Colour => Words.Get("The colour of your next marks."),
+                Press.Keep => _desk.Keep ? Words.Get("Your next marks are still there in later raids.") : Words.Get("Your next marks are gone after this raid."),
+                Press.Undo => Words.Get("Take away your last mark of this raid."),
+                Press.Centre => Words.Get("Show the place where you are."),
+                _ => Words.Get("Zoom. The wheel does that too."),
             };
         }
 
         float reach = Reach * view.MetresPerUnit;
-        Place? near = _shown.Where(place => (!place.Small || view.IsClose) && new Vector2(place.At.x - x, place.At.z - z).magnitude < reach).MinBy(place => new Vector2(place.At.x - x, place.At.z - z).magnitude);
-        string text = near is null ? Sharing.Raid is null ? "" : "Your squad sees your marks." : near.Detail.Length > 0 ? $"{near.Name}: {near.Detail}" : near.Name;
+        IEnumerable<Place> people = _persons.Select(person => person.Sign is { } sign ? new Place(sign, person.Name, person.Detail ?? "", person.At) : new Place(IconKind.Person, person.Name.Length > 0 ? person.Name : People.NameOf(person.Kind), person.Name.Length > 0 ? People.NameOf(person.Kind) : "", person.At));
+        Place? near = view.OutsideAt(_pointer) ?? _shown.Concat(people).Where(place => (!place.Small || view.IsClose) && new Vector2(place.At.x - x, place.At.z - z).magnitude < reach).MinBy(place => new Vector2(place.At.x - x, place.At.z - z).magnitude);
+        string text = near is null ? Sharing.Raid is null ? "" : Words.Get("Your squad sees your marks.") : near.Detail.Length > 0 ? $"{near.Name}: {near.Detail}" : near.Name;
         return text.Replace('\n', ' ') is { Length: > 150 } long1 ? long1[..149] + "..." : text.Replace('\n', ' ');
     }
 
@@ -407,6 +516,7 @@ internal sealed class MapInRaid(Settings settings, string maps, string notes, Ma
             return;
         }
 
+        LoadWords();
         _view = new MapView(_sheets.Images.Count, _desk);
         _book = new MarkBook();
         _drawnMarks = -1;
@@ -414,8 +524,41 @@ internal sealed class MapInRaid(Settings settings, string maps, string notes, Ma
         _savedMarks = 0;
         _places = new Places(text => log.LogWarning(text));
         _landmarks = new Landmarks(_sheets, settings, text => log.LogWarning(text));
+        _people = new People(settings);
+        _shots = new Shots(_people, settings, text => log.LogWarning(text));
+        _vehicles = new Vehicles(settings, text => log.LogInfo(text));
         _sharing = settings.Share.Value ? new Sharing(text => log.LogWarning(text)) : null;
+        LoadNames();
         LoadMarks();
+    }
+
+    /// <summary>The game chooses the fonts for its own language, so only that one and English can always be read.</summary>
+    private void LoadWords()
+    {
+        string? language = null;
+        try
+        {
+            language = settings.Language.Value == MapLanguage.English ? null : EFT.LocalizationManager.Instance?.Culture;
+            Words.Load(languages, language);
+        }
+        catch (Exception error)
+        {
+            log.LogWarning($"The map stays English, because the words of \"{language}\" could not be read: {error.Message}");
+        }
+    }
+
+    private void LoadNames()
+    {
+        _drawnNames = null;
+        _names = [];
+        try
+        {
+            _names = PlaceNames.Load(Path.Combine(labels, _map + ".json"));
+        }
+        catch (Exception error)
+        {
+            log.LogWarning($"The names of places on {_map} could not be read: {error.Message}");
+        }
     }
 
     private string NotesFile => Path.Combine(notes, _map + ".json");
@@ -460,6 +603,10 @@ internal sealed class MapInRaid(Settings settings, string maps, string notes, Ma
         _line = null;
         _places = null;
         _landmarks = null;
+        CloseShots();
+        _people = null;
+        _vehicles = null;
+        _persons = [];
         _sharing = null;
         _shown = [];
         _state.Close();

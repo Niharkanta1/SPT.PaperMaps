@@ -1,0 +1,20 @@
+{ "labels": [
+  {"name": "Sawmill", "x": 23.4, "z": -57.1, "size": 1},
+  {"name": "Military camp", "x": -194.9, "z": 205.7, "size": 1},
+  {"name": "USEC camp", "x": 291.7, "z": -504.7, "size": 1},
+  {"name": "Scav town", "x": 279.6, "z": -440.3, "size": 2},
+  {"name": "Checkpoint", "x": 240.6, "z": -70.8, "size": 2},
+  {"name": "Medical camp", "x": -495, "z": -200, "size": 2},
+  {"name": "Convoy", "x": 198.8, "z": -598.8, "size": 2},
+  {"name": "Scav bunker", "x": 224.1, "z": -719.3, "size": 2},
+  {"name": "Sunken village", "x": -73.9, "z": -696.3, "size": 1},
+  {"name": "Abandoned village", "x": -481.3, "z": -378.1, "size": 1},
+  {"name": "Mountain", "x": -203.3, "z": -249.5, "size": 1},
+  {"name": "Plane wreck", "x": -255.2, "z": -27.3, "size": 2},
+  {"name": "Railway station", "x": -661.2, "z": 150.2, "size": 1},
+  {"name": "Old depot", "x": -520.5, "z": 156.6, "size": 2},
+  {"name": "Scav house", "x": 402.2, "z": 241.0, "size": 2},
+  {"name": "Lake", "x": 42.3, "z": 259.9, "size": 2},
+  {"name": "Cultist place", "x": 230.1, "z": 128.0, "size": 3},
+  {"name": "Boat", "x": 181.7, "z": 222.8, "size": 3}
+] }

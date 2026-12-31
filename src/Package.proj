@@ -33,6 +33,16 @@
       <Map Include="$(MSBuildThisFileDirectory)PaperMaps.Plugin\maps\**\*" />
     </ItemGroup>
     <Error Condition="'@(Map)' == ''" Text="There are no maps." />
+    <ItemGroup>
+      <PlaceNames Include="$(Root)labels\*.json" />
+    </ItemGroup>
+    <Error Condition="'@(PlaceNames)' == ''" Text="There are no place names." />
+    <ItemGroup>
+      <Languages Include="$(Root)languages\*.json" />
+    </ItemGroup>
+    <Error Condition="'@(Languages)' == ''" Text="There are no translations." />
+    <Copy SourceFiles="@(Languages)" DestinationFolder="$(PluginFolder)\languages" />
+    <Copy SourceFiles="@(PlaceNames)" DestinationFolder="$(PluginFolder)\labels" />
     <Copy SourceFiles="@(Map)" DestinationFolder="$(PluginFolder)\maps\%(RecursiveDir)" />
 
     <ZipDirectory SourceDirectory="$(PackageDirectory)" DestinationFile="$(PackageArchive)" Overwrite="true" />

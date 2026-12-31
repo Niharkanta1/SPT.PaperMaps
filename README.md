@@ -4,7 +4,21 @@ A paper map for SPT 5.0 raids by DeadW0Lf (`DeadW0Lf-PaperMaps`). It slides in f
 fills the screen. The mouse wheel or Page Up and Page Down zoom. Keys, width, height and the rest can be changed in the settings (F12).
 Maps: Customs, Factory, Ground Zero, Icebreaker, Interchange, the Lab, Lighthouse, Reserve, Shoreline, Streets, Terminal and Woods, with their floors. Only Labyrinth is missing.
 
-- **Exits and tasks**: your exits of this raid and the places of your accepted tasks are drawn on the map.
+- **Place names**: buildings, streets, shops and landmarks, on the floor where they are. Smaller ones appear when you zoom in, and none covers
+  another. They lie in `labels/<map>.json` and can be edited: `x` and `z` in metres of the game, `size` 1 (always shown) to 3 (only close).
+- **Languages**: names and texts follow the language of the game (all 20 of it). The translations lie in `languages/<language>.json`, English on the left;
+  correct them there. Brand names and the handwriting on the sheets stay English. `Language` in the settings (F12) keeps the map English.
+- **Exits and tasks**: your exits of this raid and the places of your accepted tasks are drawn on the map. Open exits and tasks outside the shown part
+  stand at its edge, with an arrow and the distance (`Point to exits and tasks` in the settings).
+- **Kills and airdrops**: a skull for each of your own kills, a parachute for airdrops. Other bodies (smaller) can be switched on.
+- **BTR and armored train**: where the BTR drives, which way, and when it drives on; its stops when the map is close. The armored train has a sign at its stop
+  with the time until it comes, then where it is and when it leaves (`Show BTR and armored train`).
+- **People**: with Fika, the other players with last name and direction (point at one for the whole name). Enemies (PMCs), bosses (with guards, cultists, raiders, rogues, Black Division) and scavs can be shown live too, but are off by default.
+  Colours are those of Outrider 3D Replay, also for bodies: you and other players green, USEC blue, BEAR red, scavs yellow, bosses and guards violet,
+  cultists turquoise, raiders, rogues and Black Division pink.
+  Somebody more than 3 m above or below you is drawn faintly.
+- **Shots**: a thin line in the colour of the shooter, from the gun to the first wall, gone after two seconds. Only your shots and those of
+  people whom the map shows (`Show shots`), and only while the map is open.
 - **Dangerous ground**: red pencil, hatched both ways where mines lie and one way where snipers shoot. Ways to other maps are blue arrows.
 - **Only when the map is close**: locked doors that a key you carry opens, switches of exits, mounted guns and mines on wires. Point at a sign to
   read what it is. Each kind can be switched off in the settings (F12).

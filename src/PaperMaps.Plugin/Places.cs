@@ -22,6 +22,9 @@ internal sealed record Place(IconKind Icon, string Name, string Detail, Vector3 
 {
     /// <summary>Only shown when the map is close.</summary>
     public bool Small { get; init; }
+
+    /// <summary>For bodies: the colour of whoever died, see <see cref="PersonKinds.ColourOf"/>.</summary>
+    public int Colour { get; init; }
 }
 
 /// <summary>Reads your exits and the places of your tasks. It only reads.</summary>
@@ -101,13 +104,13 @@ internal sealed class Places(Action<string> warn)
                 EExfiltrationStatus.UncompleteRequirements or EExfiltrationStatus.AwaitsManualActivation or EExfiltrationStatus.Pending => ExitState.NeedsSomething,
                 _ => ExitState.Closed,
             };
-            string detail = state switch { ExitState.Open => "Exit, open", ExitState.Closed => "Exit, closed now", _ => "Exit, needs something" };
+            string detail = state switch { ExitState.Open => Words.Get("Exit, open"), ExitState.Closed => Words.Get("Exit, closed now"), _ => Words.Get("Exit, needs something") };
             if (state == ExitState.NeedsSomething && exit.GetTips(you.ProfileId) is { Length: > 0 } tips)
             {
                 detail += ": " + string.Join(", ", tips.Where(tip => !string.IsNullOrWhiteSpace(tip)));
             }
 
-            found.Add(new Place(IconKind.Exit, Text(settings.Name ?? "Exit"), detail, exit.transform.position, state));
+            found.Add(new Place(IconKind.Exit, settings.Name is { Length: > 0 } name ? Text(name) : Words.Get("Exit"), detail, exit.transform.position, state));
         }
     }
 
@@ -127,7 +130,7 @@ internal sealed class Places(Action<string> warn)
                 continue;
             }
 
-            string name = Text(quest.Template?.Name ?? "Task");
+            string name = quest.Template?.Name is { Length: > 0 } title ? Text(title) : Words.Get("Task");
             foreach (var pair in checkers)
             {
                 if (pair.Key is not { } condition || quest.CompletedConditions.Contains(condition) || quest.IsConditionDone(condition))

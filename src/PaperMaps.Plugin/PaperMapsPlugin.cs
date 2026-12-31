@@ -11,7 +11,7 @@ namespace PaperMaps;
 [BepInPlugin("com.deadwolf.papermaps", "DeadW0Lf-PaperMaps", Version)]
 public sealed class PaperMapsPlugin : BasePlugin
 {
-    public const string Version = "0.3.6";
+    public const string Version = "0.5.4";
 
     internal static MapInRaid? Map { get; private set; }
 
@@ -28,7 +28,8 @@ public sealed class PaperMapsPlugin : BasePlugin
             Log.LogError($"Drawing is off, because the mouse cannot be held on the map: {error}");
         }
 
-        Map = new MapInRaid(settings, Path.Combine(Path.GetDirectoryName(typeof(PaperMapsPlugin).Assembly.Location)!, "maps"), Path.Combine(BepInEx.Paths.BepInExRootPath, "PaperMaps", "marks"), Log);
+        string own = Path.GetDirectoryName(typeof(PaperMapsPlugin).Assembly.Location)!;
+        Map = new MapInRaid(settings, Path.Combine(own, "maps"), Path.Combine(own, "labels"), Path.Combine(own, "languages"), Path.Combine(BepInEx.Paths.BepInExRootPath, "PaperMaps", "marks"), Log);
         ClassInjector.RegisterTypeInIl2Cpp<MapDriver>();
         AddComponent<MapDriver>();
         Log.LogInfo($"Paper Maps {Version} loaded.");
@@ -41,6 +42,13 @@ public sealed class MapDriver(IntPtr pointer) : MonoBehaviour(pointer)
     public void Update() => PaperMapsPlugin.Map?.EveryFrame();
 }
 
+/// <summary>Which language the map speaks.</summary>
+internal enum MapLanguage
+{
+    LikeTheGame,
+    English,
+}
+
 internal sealed class Settings(ConfigFile config)
 {
     // Plain keys, because a KeyboardShortcut does not react while other keys are held, such as those for running.
@@ -49,6 +57,8 @@ internal sealed class Settings(ConfigFile config)
     public ConfigEntry<KeyCode> Closer { get; } = config.Bind("Keys", "Closer", KeyCode.PageUp, "Shows a smaller part of the map.");
 
     public ConfigEntry<KeyCode> Farther { get; } = config.Bind("Keys", "Farther", KeyCode.PageDown, "Shows a larger part of the map.");
+
+    public ConfigEntry<MapLanguage> Language { get; } = config.Bind("Map", "Language", MapLanguage.LikeTheGame, "LikeTheGame: names and texts on the map follow the language of the game. English: always English. Counts from the next raid.");
 
     public ConfigEntry<bool> ShowYou { get; } = config.Bind("Map", "Show where you are", true, "Draws an arrow at your place. Off: a map like a real one.");
 
@@ -62,9 +72,13 @@ internal sealed class Settings(ConfigFile config)
 
     public ConfigEntry<float> Height { get; } = config.Bind("Map", "Height at the side, %", 86f, new ConfigDescription("Part of the screen that the small map covers.", new AcceptableValueRange<float>(25, 96)));
 
+    public ConfigEntry<bool> Names { get; } = config.Bind("Places", "Show place names", true, "Names of buildings, streets and landmarks. Smaller places get their name when you zoom in.");
+
     public ConfigEntry<bool> Exits { get; } = config.Bind("Places", "Show your exits", true, "Green: open. Orange: needs something. Grey: closed.");
 
     public ConfigEntry<bool> Tasks { get; } = config.Bind("Places", "Show your tasks", true, "Places and things that your accepted tasks still need on this map.");
+
+    public ConfigEntry<bool> Directions { get; } = config.Bind("Places", "Point to exits and tasks", true, "Open exits and task places outside the shown part of the map stand at its edge, with an arrow and the distance. No distance when your own place is not shown.");
 
     public ConfigEntry<bool> Dangers { get; } = config.Bind("Places", "Show minefields and snipers", true, "Red pencil: hatched both ways where mines lie, one way where snipers shoot. Counts from the next raid.");
 
@@ -73,6 +87,24 @@ internal sealed class Settings(ConfigFile config)
     public ConfigEntry<bool> Doors { get; } = config.Bind("Places", "Show doors for your keys", true, "Locked doors that a key you carry opens, when the map is close. Counts from the next raid.");
 
     public ConfigEntry<bool> Details { get; } = config.Bind("Places", "Show details when close", true, "Switches of exits, mounted guns and mines on wires. They stay hidden until you zoom in. Counts from the next raid.");
+
+    public ConfigEntry<bool> OwnKills { get; } = config.Bind("Places", "Show your kills", true, "Bodies of those you killed.");
+
+    public ConfigEntry<bool> Bodies { get; } = config.Bind("Places", "Show other bodies", false, "Bodies of those who died by somebody else.");
+
+    public ConfigEntry<bool> Airdrops { get; } = config.Bind("Places", "Show airdrops", true, "Where airdrops come down and lie.");
+
+    public ConfigEntry<bool> Vehicles { get; } = config.Bind("Places", "Show BTR and armored train", true, "Where the BTR drives and, when the map is close, where it stops. When the armored train arrives and leaves, and where it is.");
+
+    public ConfigEntry<bool> Friends { get; } = config.Bind("People", "Show friendly players", true, "In raids with Fika: the other players, with their name and direction.");
+
+    public ConfigEntry<bool> Enemies { get; } = config.Bind("People", "Show enemies", false, "Where PMCs are, live. Makes raids much easier.");
+
+    public ConfigEntry<bool> Bosses { get; } = config.Bind("People", "Show bosses", false, "Where bosses, their guards, cultists, raiders, rogues, Black Division and other elites are, live. Makes raids much easier.");
+
+    public ConfigEntry<bool> Scavs { get; } = config.Bind("People", "Show scavs", false, "Where scavs are, live. Makes raids much easier.");
+
+    public ConfigEntry<bool> Shots { get; } = config.Bind("People", "Show shots", true, "A thin line for each of your shots and those of everybody whom the map shows, from the gun to the first wall.");
 
     public ConfigEntry<bool> Mouse { get; } = config.Bind("Drawing", "Draw on the full map", true, "While the map fills the screen, the mouse moves a pen on it instead of turning you. You can still walk.");
 

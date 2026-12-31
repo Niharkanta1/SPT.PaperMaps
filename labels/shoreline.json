@@ -1,0 +1,20 @@
+{ "labels": [
+  {"name": "Health resort", "x": -250.9, "z": -114.0, "size": 1},
+  {"name": "West wing", "x": -166.2, "z": -75.6, "size": 2},
+  {"name": "East wing", "x": -334.8, "z": -72.7, "size": 2},
+  {"name": "Admin", "x": -251.2, "z": -153.7, "size": 2},
+  {"name": "Weather station", "x": -491.9, "z": 253.6, "size": 1},
+  {"name": "Power station", "x": -221.8, "z": 175.8, "size": 1},
+  {"name": "Gas station", "x": -188.2, "z": 390.3, "size": 1},
+  {"name": "Pier", "x": -324.1, "z": 510.9, "size": 1},
+  {"name": "Scav island", "x": 228.3, "z": 412.0, "size": 2},
+  {"name": "Village", "x": 434.0, "z": 105.3, "size": 1},
+  {"name": "Village", "x": 307.8, "z": 132.2, "size": 2},
+  {"name": "Swamp", "x": 323.2, "z": -140.1, "size": 1},
+  {"name": "Villa", "x": 143.1, "z": 91.0, "size": 1},
+  {"name": "Bus station", "x": -99.2, "z": -12.3, "size": 2},
+  {"name": "Scav farm", "x": -639.6, "z": -209.3, "size": 1},
+  {"name": "Radio tower", "x": -712.6, "z": 93.0, "size": 2},
+  {"name": "Lighthouse", "x": -454.2, "z": 570.1, "size": 2},
+  {"name": "Railway platform", "x": -619.3, "z": 487.0, "size": 2}
+] }

@@ -1,0 +1,19 @@
+{ "labels": [
+  {"name": "Water treatment plant", "x": -73.5, "z": -585.9, "size": 1},
+  {"name": "Building 1", "x": 35.4, "z": -629.3, "size": 2},
+  {"name": "Building 2", "x": -99.9, "z": -742.2, "size": 2},
+  {"name": "Building 3", "x": -190.8, "z": -661.8, "size": 2},
+  {"name": "Rail yard", "x": -41.8, "z": -921.8, "size": 1},
+  {"name": "Village", "x": -129.7, "z": -258.6, "size": 1},
+  {"name": "Village on the island", "x": -277.2, "z": -314.1, "size": 2},
+  {"name": "USEC cottage", "x": -98.9, "z": -70.5, "size": 1},
+  {"name": "Chalet", "x": -139.1, "z": 98.2, "size": 1},
+  {"name": "Lighthouse", "x": 412.7, "z": 437.7, "size": 1},
+  {"name": "Lighthouse island", "x": 349.6, "z": 515.7, "size": 2},
+  {"name": "Mined bridge", "x": 201.2, "z": 505.2, "size": 2},
+  {"name": "Sunken house", "x": 104.9, "z": 278.5, "size": 2},
+  {"name": "Bridge", "x": -23.8, "z": -353.8, "size": 2},
+  {"name": "Grotto", "x": 170.6, "z": -508.3, "size": 3},
+  {"name": "Helicopter", "x": -151.2, "z": 303.4, "size": 3},
+  {"name": "Piers", "x": 126.0, "z": -171.7, "size": 3}
+] }

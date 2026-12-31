@@ -1,0 +1,11 @@
+{ "labels": [
+  {"name": "Bridge", "x": 0, "z": 42, "size": 1, "floor": 99, "roof": true},
+  {"name": "Helipad", "x": 0, "z": -66, "size": 1, "floor": 23.77, "roof": true},
+  {"name": "Fuel pumps", "x": 0, "z": -6, "size": 2, "floor": 15.7},
+  {"name": "Command center", "x": 0, "z": 31, "size": 2, "floor": 18.5},
+  {"name": "Galley", "x": 0, "z": 46, "size": 2, "floor": 18.5},
+  {"name": "Cold storage", "x": 0, "z": 57, "size": 2, "floor": 18.5},
+  {"name": "Gym", "x": 0, "z": 37, "size": 2, "floor": 26.5},
+  {"name": "Canteen", "x": 0, "z": 50, "size": 2, "floor": 26.5},
+  {"name": "Conference room", "x": 0, "z": 35, "size": 2, "floor": 31.9}
+] }
