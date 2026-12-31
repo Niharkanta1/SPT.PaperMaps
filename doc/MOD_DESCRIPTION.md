@@ -126,9 +126,25 @@ Press **F12** and open **DeadW0Lf-PaperMaps** for keys, size, night light and wh
 - Handwritten notes on the maps, brand names and the settings menu (F12) stay English
 - The night light and sharing marks between players have had little testing
 
-## Reporting a problem
+## How to report a bug
 
-Send me `BepInEx\LogOutput.log`, a screenshot, and the name of the map.
+Do this **before you start the game again**, because the next start replaces the log. Send:
+
+- a screenshot of the map
+- `BepInEx\LogOutput.log`
+
+**Please also write:**
+
+- the name of the map, and the floor if it matters
+- what is wrong, and what you expected
+- for a wrong place, name or building: where it is on the sheet, such as "C4", or what stands next to it
+- for a wrong translation: your language, the wrong text and the right one
+- for shared marks: who is the Fika host, and who has the mod
+- your other mods, above all other map mods
+
+**Before you post a log:** with Fika it can contain your public IP address, and it may show your Windows user name. Search for both and remove them.
+
+Post it on [GitHub](https://github.com/Niharkanta1/SPT.PaperMaps/issues), one report per problem, or in the comments on this page.
 
 ## Privacy
 
