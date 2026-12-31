@@ -193,5 +193,15 @@
   "Old depot": "Depou vechi",
   "Lake": "Lac",
   "Cultist place": "Locul cultiștilor",
-  "Boat": "Barcă"
+  "Boat": "Barcă",
+  "Toxic pool": "Bazin toxic",
+  "Steam hazard": "Capcană cu abur",
+  "Fire hazard": "Capcană cu foc",
+  "Shotgun trap": "Capcană cu pușcă",
+  "Toxic puddle": "Baltă toxică",
+  "Assembly room": "Sala de asamblare",
+  "Corpse room": "Camera cadavrelor",
+  "Observation room": "Camera de observație",
+  "Torture room": "Camera de tortură",
+  "Shrine": "Altar"
 }

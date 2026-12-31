@@ -193,5 +193,15 @@
   "Old depot": "Eski depo",
   "Lake": "Göl",
   "Cultist place": "Tarikat yeri",
-  "Boat": "Tekne"
+  "Boat": "Tekne",
+  "Toxic pool": "Zehirli havuz",
+  "Steam hazard": "Buhar tuzağı",
+  "Fire hazard": "Ateş tuzağı",
+  "Shotgun trap": "Pompalı tuzağı",
+  "Toxic puddle": "Zehirli su birikintisi",
+  "Assembly room": "Montaj odası",
+  "Corpse room": "Ceset odası",
+  "Observation room": "Gözlem odası",
+  "Torture room": "İşkence odası",
+  "Shrine": "Tapınak"
 }

@@ -4,9 +4,9 @@
  "scribbles": ["home was 3 streets from here", "one block at a time", "~call Anya~", "don't stand in doorways"],
  "wear": ["boot", "blood", "tape", "spill"],
  "title": "STREETS",
- "street": "floor0.jpg",
- "ground": "floor0.jpg",
+ "street": "floor1.jpg",
+ "ground": "floor1.jpg",
  "dry": true,
- "higher": "floor4.jpg",
+ "higher": "floor3.jpg",
  "grid": 100
 }

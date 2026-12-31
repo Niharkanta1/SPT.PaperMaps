@@ -193,5 +193,15 @@
   "Old depot": "Régi depó",
   "Lake": "Tó",
   "Cultist place": "Kultisták helye",
-  "Boat": "Csónak"
+  "Boat": "Csónak",
+  "Toxic pool": "Mérgező medence",
+  "Steam hazard": "Gőzcsapda",
+  "Fire hazard": "Tűzcsapda",
+  "Shotgun trap": "Sörétes csapda",
+  "Toxic puddle": "Mérgező tócsa",
+  "Assembly room": "Összeszerelő szoba",
+  "Corpse room": "Hullakamra",
+  "Observation room": "Megfigyelő szoba",
+  "Torture room": "Kínzókamra",
+  "Shrine": "Szentély"
 }

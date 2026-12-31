@@ -193,5 +193,15 @@
   "Old depot": "옛 차고",
   "Lake": "호수",
   "Cultist place": "컬티스트 장소",
-  "Boat": "보트"
+  "Boat": "보트",
+  "Toxic pool": "독성 수조",
+  "Steam hazard": "증기 함정",
+  "Fire hazard": "화염 함정",
+  "Shotgun trap": "산탄총 함정",
+  "Toxic puddle": "독성 웅덩이",
+  "Assembly room": "조립실",
+  "Corpse room": "시체 방",
+  "Observation room": "관찰실",
+  "Torture room": "고문실",
+  "Shrine": "제단"
 }

@@ -1,0 +1,12 @@
+{
+ "pictures": [{"text": "the long hall", "x": 0.5, "y": 0.42, "reach": 14, "from": 30}],
+ "folds": "crumpled",
+ "scribbles": ["left, left, then never left again", "count the doors", "~I have been here before~", "do not follow the pipes"],
+ "wear": ["blood", "burn", "spill"],
+ "title": "THE LABYRINTH",
+ "street": "floor0.jpg",
+ "ground": "floor0.jpg",
+ "grid": 25,
+ "dry": true,
+ "keepColours": true
+}

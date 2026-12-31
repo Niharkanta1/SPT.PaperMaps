@@ -2,7 +2,7 @@
 
 A paper map for SPT 5.0 raids by DeadW0Lf (`DeadW0Lf-PaperMaps`). It slides in from the right when you press **M**; tap **M** twice and it
 fills the screen. The mouse wheel or Page Up and Page Down zoom. Keys, width, height and the rest can be changed in the settings (F12).
-Maps: Customs, Factory, Ground Zero, Icebreaker, Interchange, the Lab, Lighthouse, Reserve, Shoreline, Streets, Terminal and Woods, with their floors. Only Labyrinth is missing.
+Maps: Customs, Factory, Ground Zero, Icebreaker, Interchange, the Lab, Labyrinth, Lighthouse, Reserve, Shoreline, Streets, Terminal and Woods, with their floors. On the paper map of Labyrinth some thin walls are missing.
 
 - **Place names**: buildings, streets, shops and landmarks, on the floor where they are. Smaller ones appear when you zoom in, and none covers
   another. They lie in `labels/<map>.json` and can be edited: `x` and `z` in metres of the game, `size` 1 (always shown) to 3 (only close).

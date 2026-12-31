@@ -10,7 +10,7 @@
 | Category | Maps, or the closest one on the Forge |
 | Source code | https://github.com/Niharkanta1/SPT.PaperMaps |
 | License | MIT |
-| Version | 0.5.4 |
+| Version | 1.0.0 |
 | SPT version | `~5.0.0` |
 | Fika | Made for it: squad members see each other's marks. Not tested with two players in a raid yet |
 | Dependencies | None |
@@ -67,7 +67,7 @@ Each of these can be switched off, down to a bare map without your own place on 
 
 ## Maps
 
-Customs, Factory, Ground Zero, Icebreaker, Interchange, The Lab, Lighthouse, Reserve, Shoreline, Streets of Tarkov, Terminal and Woods. Labyrinth is missing.
+Customs, Factory, Ground Zero, Icebreaker, Interchange, The Lab, Labyrinth, Lighthouse, Reserve, Shoreline, Streets of Tarkov, Terminal and Woods. On the map of Labyrinth some thin walls are missing.
 
 ## Requirements
 

@@ -193,5 +193,15 @@
   "Old depot": "Depo lama",
   "Lake": "Danau",
   "Cultist place": "Tempat kultis",
-  "Boat": "Perahu"
+  "Boat": "Perahu",
+  "Toxic pool": "Kolam beracun",
+  "Steam hazard": "Jebakan uap",
+  "Fire hazard": "Jebakan api",
+  "Shotgun trap": "Jebakan shotgun",
+  "Toxic puddle": "Genangan beracun",
+  "Assembly room": "Ruang perakitan",
+  "Corpse room": "Ruang mayat",
+  "Observation room": "Ruang pengamatan",
+  "Torture room": "Ruang penyiksaan",
+  "Shrine": "Kuil"
 }

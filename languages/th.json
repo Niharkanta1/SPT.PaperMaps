@@ -193,5 +193,15 @@
   "Old depot": "โรงเก็บรถเก่า",
   "Lake": "ทะเลสาบ",
   "Cultist place": "ที่ของสาวกลัทธิ",
-  "Boat": "เรือ"
+  "Boat": "เรือ",
+  "Toxic pool": "สระพิษ",
+  "Steam hazard": "กับดักไอน้ำ",
+  "Fire hazard": "กับดักไฟ",
+  "Shotgun trap": "กับดักลูกซอง",
+  "Toxic puddle": "แอ่งพิษ",
+  "Assembly room": "ห้องประกอบ",
+  "Corpse room": "ห้องศพ",
+  "Observation room": "ห้องสังเกตการณ์",
+  "Torture room": "ห้องทรมาน",
+  "Shrine": "ศาลบูชา"
 }

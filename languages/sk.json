@@ -193,5 +193,15 @@
   "Old depot": "Staré depo",
   "Lake": "Jazero",
   "Cultist place": "Miesto kultistov",
-  "Boat": "Čln"
+  "Boat": "Čln",
+  "Toxic pool": "Toxický bazén",
+  "Steam hazard": "Parná pasca",
+  "Fire hazard": "Ohnivá pasca",
+  "Shotgun trap": "Brokovnicová pasca",
+  "Toxic puddle": "Toxická kaluž",
+  "Assembly room": "Montážna miestnosť",
+  "Corpse room": "Miestnosť s mŕtvolami",
+  "Observation room": "Pozorovacia miestnosť",
+  "Torture room": "Mučiareň",
+  "Shrine": "Svätyňa"
 }

@@ -3,7 +3,7 @@ using System.Drawing;
 /// <summary>One floor inside the buildings, found from what Outrider felt for in the game. Masks are in cells, from the top left.</summary>
 sealed class Storey
 {
-    const byte Free = 1, Low = 2, Tall = 3, Door = 4;
+    const byte Free = 1, Low = 2, Tall = 3, Door = 4, Sure = 6; // Sure: a wall in any case, see photos of the Labyrinth.
     /// <summary>Outrider looks this far around every place where bots can stand.</summary>
     const float Around = 14;
     public readonly Grid G; public readonly float Cell;
@@ -27,17 +27,18 @@ sealed class Storey
         var inside = new bool[G.N];
         foreach (List<int> part in G.Parts(open)) if (part.Count * cell * cell > 2 && part.Any(i => known[i] >= (Around - 1.2f) / cell)) foreach (int i in part) inside[i] = roofed[i];
         float[] near = G.Inside(G.Mask(i => !inside[i]));
-        bool[] joined = G.Mask(i => inside[i] || near[i] <= 1.5f || felt[i] == Tall && near[i] <= 3.5f);
+        bool[] joined = G.Mask(i => inside[i] || near[i] <= 1.5f || felt[i] is Tall or Sure && near[i] <= 3.5f);
         Rooms = G.Smooth(G.Mask(i => joined[i] && roofed[i]), 1, (int)(9 / cell / cell), (int)(5 / cell / cell));
         foreach (List<int> part in G.Parts(G.Mask(i => Rooms[i]))) if (part.Count(i => building[i]) < part.Count * .4f && (!under || part.Count * cell * cell < 150)) foreach (int i in part) Rooms[i] = false;
 
         float[] around = G.Inside(G.Mask(i => !Rooms[i]));
-        bool[] tall = G.Mask(i => felt[i] == Tall && around[i] <= 2.5f);
+        bool[] tall = G.Mask(i => felt[i] is Tall or Sure && around[i] <= 2.5f);
         Walls = new bool[G.N];
         var high = new bool[G.N]; float[] edge = G.Inside(Rooms);
-        foreach (List<int> part in G.Parts(G.Mask(i => tall[i]))) { bool wall = Extent(part) * cell > 3.6f; if (part.Count < 3) continue; 
+        foreach (List<int> part in G.Parts(G.Mask(i => tall[i]))) { bool wall = Extent(part) * cell > 3.6f; if (part.Count < 3) continue; bool sure = part.Any(i => felt[i] == Sure);
             // Shelves, counters and cars stand free in a room; a wall reaches its edge or a door.
             if (wall && Extent(part) * cell < 30 && part.Count(i => edge[i] <= 3.5f || Near(i)) < Math.Max(3, part.Count * .04f)) wall = false;
+            wall |= sure;
             if (!wall && part.Count * cell * cell < .7f) continue;
             foreach (int i in part) (wall ? Walls : high)[i] = true;
         }

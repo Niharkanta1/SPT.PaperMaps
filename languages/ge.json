@@ -193,5 +193,15 @@
   "Old depot": "Altes Depot",
   "Lake": "See",
   "Cultist place": "Kultistenplatz",
-  "Boat": "Boot"
+  "Boat": "Boot",
+  "Toxic pool": "Giftbecken",
+  "Steam hazard": "Dampffalle",
+  "Fire hazard": "Feuerfalle",
+  "Shotgun trap": "Schrotflintenfalle",
+  "Toxic puddle": "Giftpfütze",
+  "Assembly room": "Montageraum",
+  "Corpse room": "Leichenraum",
+  "Observation room": "Beobachtungsraum",
+  "Torture room": "Folterkammer",
+  "Shrine": "Schrein"
 }
