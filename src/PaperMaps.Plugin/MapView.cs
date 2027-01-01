@@ -7,6 +7,7 @@ using UnityEngine.UI;
 namespace PaperMaps;
 
 /// <summary>What the map shows in this frame.</summary>
+/// <param name="X">The middle, in metres on the sheet, like Z. Everything else is in places of the game.</param>
 /// <param name="Metres">How much of the world the height of the frame shows.</param>
 internal readonly record struct MapAim(int Sheet, float X, float Z, float Metres, Vector3 You, float Yaw, bool ShowYou);
 
@@ -58,6 +59,7 @@ internal sealed class MapView
     private static readonly Color TaskInk = new(.45f, .12f, .5f, 1);
     private static readonly Color AirdropInk = new(.02f, .36f, .42f, 1);
 
+    private readonly MapSheets _sheets;
     private readonly Texture2D?[] _pictures;
     private readonly Icons _icons = new();
     private readonly GameObject _root;
@@ -104,9 +106,10 @@ internal sealed class MapView
     private float _fine = 4;
     private MapWindow _window;
 
-    public MapView(int pictures, Desk desk)
+    public MapView(MapSheets sheets, Desk desk)
     {
-        _pictures = new Texture2D?[pictures];
+        _sheets = sheets;
+        _pictures = new Texture2D?[sheets.Images.Count];
         _font = Resources.Load<TMP_FontAsset>("ui/fonts/jovanny lemonad - bender normal sdf");
         _root = new GameObject("PaperMaps") { hideFlags = HideFlags.HideAndDontSave };
         UnityEngine.Object.DontDestroyOnLoad(_root);
@@ -326,8 +329,8 @@ internal sealed class MapView
         }
 
         Turn(_arrow.gameObject, aim.ShowYou);
-        _arrow.anchoredPosition = new Vector2(aim.You.x - _window.X, aim.You.z - _window.Z) * _scale;
-        _arrow.localRotation = Quaternion.Euler(0, 0, -aim.Yaw);
+        _arrow.anchoredPosition = (OnSheet(aim.You.x, aim.You.z) - new Vector2(_window.X, _window.Z)) * _scale;
+        _arrow.localRotation = Quaternion.Euler(0, 0, -_sheets.Heading(aim.Yaw));
         PointOutside(aim, settings.Directions.Value);
         Shine(aim, inside.height * Mathf.Lerp(.36f, .33f, large));
     }
@@ -371,7 +374,21 @@ internal sealed class MapView
     /// <summary>The middle of the map on the screen.</summary>
     private Vector2 Origin { get; set; }
 
-    public (float X, float Z) WorldAt(Vector2 pointer) => (_window.X + (pointer.x - Origin.x) / _scale, _window.Z + (pointer.y - Origin.y) / _scale);
+    /// <summary>Metres on the sheet.</summary>
+    public Vector2 SheetAt(Vector2 pointer) => new Vector2(_window.X, _window.Z) + (pointer - Origin) / _scale;
+
+    /// <summary>X and Z of the game.</summary>
+    public (float X, float Z) WorldAt(Vector2 pointer)
+    {
+        Vector2 at = SheetAt(pointer);
+        return _sheets.InWorld(at.x, at.y);
+    }
+
+    private Vector2 OnSheet(float x, float z)
+    {
+        (float right, float up) = _sheets.OnSheet(x, z);
+        return new Vector2(right, up);
+    }
 
     /// <returns>The button below the pointer, or null.</returns>
     public DeskButton? ButtonAt(Vector2 pointer)
@@ -416,7 +433,7 @@ internal sealed class MapView
 
             if (button.Press == Press.Keep && text is not null)
             {
-                string word = Words.Get(desk.Keep ? "Kept for ever" : "This raid only");
+                string word = Words.Get(desk.Keep ? "Kept forever" : "This raid only");
                 if (text.text != word)
                 {
                     text.text = word;
@@ -506,10 +523,10 @@ internal sealed class MapView
                 _people.Add(person.Id, sign = AddPerson(person));
             }
 
-            sign.Item.Node.anchoredPosition = new Vector2(person.At.x, person.At.z);
+            sign.Item.Node.anchoredPosition = OnSheet(person.At.x, person.At.z);
             if (person.Sign is IconKind.Car || (person.Sign is null && person.Kind == PersonKind.Friend))
             {
-                sign.Picture.rectTransform.localRotation = Quaternion.Euler(0, 0, -person.Yaw);
+                sign.Picture.rectTransform.localRotation = Quaternion.Euler(0, 0, -_sheets.Heading(person.Yaw));
             }
 
             float alpha = person.Sign is null ? Math.Abs(person.At.y - height) > OtherFloor ? .5f : 1 : person.Faint ? .6f : 1;
@@ -541,8 +558,8 @@ internal sealed class MapView
 
             Shot shot = shots[i];
             float yaw = shot.Yaw * Mathf.Deg2Rad, alpha = Mathf.Clamp01(1 - (now - shot.Time) / Shots.Stay) * (Math.Abs(shot.Gun.y - height) > OtherFloor ? .5f : 1);
-            node.anchoredPosition = new Vector2(shot.Gun.x + Mathf.Sin(yaw) * shot.Reach / 2, shot.Gun.z + Mathf.Cos(yaw) * shot.Reach / 2);
-            node.localRotation = Quaternion.Euler(0, 0, 90 - shot.Yaw);
+            node.anchoredPosition = OnSheet(shot.Gun.x + Mathf.Sin(yaw) * shot.Reach / 2, shot.Gun.z + Mathf.Cos(yaw) * shot.Reach / 2);
+            node.localRotation = Quaternion.Euler(0, 0, 90 - _sheets.Heading(shot.Yaw));
             node.sizeDelta = new Vector2(shot.Reach, ShotRim / _scale);
             core.sizeDelta = new Vector2(shot.Reach, ShotWidth / _scale);
             Color ink = ColourOf(shot.Colour) * _signs;
@@ -670,7 +687,11 @@ internal sealed class MapView
         _edgeSigns.ForEach(sign => Turn(sign.Node.gameObject, sign.Shown is not null));
     }
 
-    private (float X, float Y) OnMap(Vector3 at) => ((at.x - _window.X) * _scale, (at.z - _window.Z) * _scale);
+    private (float X, float Y) OnMap(Vector3 at)
+    {
+        Vector2 place = (OnSheet(at.x, at.z) - new Vector2(_window.X, _window.Z)) * _scale;
+        return (place.x, place.y);
+    }
 
     /// <returns>The place outside the map whose sign at the edge is below the pointer, or null.</returns>
     public Place? OutsideAt(Vector2 pointer) => _edgeSigns.Find(sign => sign.Shown is not null && (sign.Node.anchoredPosition + Origin - pointer).sqrMagnitude < 22 * 22)?.Shown;
@@ -680,7 +701,7 @@ internal sealed class MapView
     {
         _names.ForEach(entry => UnityEngine.Object.Destroy(entry.Node.gameObject));
         _names.Clear();
-        foreach (PlaceName name in names)
+        foreach (PlaceName name in names.Select(_sheets.OnSheet))
         {
             float size = name.Size switch { 1 => 20, 2 => 16, _ => 13 };
 
@@ -775,8 +796,7 @@ internal sealed class MapView
             return;
         }
 
-        var from = new Vector2(points[i - 2], points[i - 1]);
-        var to = new Vector2(points[i], points[i + 1]);
+        Vector2 from = OnSheet(points[i - 2], points[i - 1]), to = OnSheet(points[i], points[i + 1]);
         RectTransform node = Image("Line", _markLayer, ink, null, out _);
         node.anchoredPosition = (from + to) / 2;
         node.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(to.y - from.y, to.x - from.x) * Mathf.Rad2Deg);
@@ -788,7 +808,7 @@ internal sealed class MapView
     private Item AddIcon(List<Item> items, RectTransform layer, IconKind kind, Color ink, float x, float z, bool small = false)
     {
         RectTransform node = Image(kind.ToString(), layer, _signs, _icons.Get(kind, ink, kind is IconKind.OwnKill or IconKind.Body), out _);
-        node.anchoredPosition = new Vector2(x, z);
+        node.anchoredPosition = OnSheet(x, z);
         float size = kind switch
         {
             IconKind.OwnKill => KillIcon,

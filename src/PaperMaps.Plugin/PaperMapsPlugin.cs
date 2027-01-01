@@ -11,12 +11,13 @@ namespace PaperMaps;
 [BepInPlugin("com.deadwolf.papermaps", "DeadW0Lf-PaperMaps", Version)]
 public sealed class PaperMapsPlugin : BasePlugin
 {
-    public const string Version = "1.0.0";
+    public const string Version = "1.0.1";
 
     internal static MapInRaid? Map { get; private set; }
 
     public override void Load()
     {
+        KeepOldName();
         var settings = new Settings(Config);
         try
         {
@@ -33,6 +34,23 @@ public sealed class PaperMapsPlugin : BasePlugin
         ClassInjector.RegisterTypeInIl2Cpp<MapDriver>();
         AddComponent<MapDriver>();
         Log.LogInfo($"Paper Maps {Version} loaded.");
+    }
+
+    /// <summary>1.0.0 wrote this setting in British spelling. What the player chose there stays.</summary>
+    private void KeepOldName()
+    {
+        try
+        {
+            if (File.Exists(Config.ConfigFilePath) && File.ReadAllText(Config.ConfigFilePath) is var text && text.Contains("\nNight colours = ", StringComparison.Ordinal))
+            {
+                File.WriteAllText(Config.ConfigFilePath, text.Replace("\nNight colours = ", "\nNight colors = ", StringComparison.Ordinal));
+                Config.Reload();
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Log.LogWarning($"The setting for night colors is back to its default: {error.Message}");
+        }
     }
 }
 
@@ -64,7 +82,7 @@ internal sealed class Settings(ConfigFile config)
 
     public ConfigEntry<bool> Floors { get; } = config.Bind("Map", "Show the floor you are on", true, "Changes to the sheet of the floor inside buildings. Off: always the sheet from outside.");
 
-    public ConfigEntry<NightColours> Night { get; } = config.Bind("Map", "Night colours", NightColours.AtNight, "A dark map that does not blind you. AtNight follows the clock of the raid.");
+    public ConfigEntry<NightColours> Night { get; } = config.Bind("Map", "Night colors", NightColours.AtNight, "A dark map that does not blind you. AtNight follows the clock of the raid.");
 
     public ConfigEntry<NightLamp> Lamp { get; } = config.Bind("Map", "Light at night", NightLamp.Torch, "Torch: a warm beam around you, on the large map it follows the mouse. RedTorch: the same in red, as soldiers use it. Moonlight: the whole map in dark blue.");
 
@@ -74,7 +92,7 @@ internal sealed class Settings(ConfigFile config)
 
     public ConfigEntry<bool> Names { get; } = config.Bind("Places", "Show place names", true, "Names of buildings, streets and landmarks. Smaller places get their name when you zoom in.");
 
-    public ConfigEntry<bool> Exits { get; } = config.Bind("Places", "Show your exits", true, "Green: open. Orange: needs something. Grey: closed.");
+    public ConfigEntry<bool> Exits { get; } = config.Bind("Places", "Show your exits", true, "Green: open. Orange: needs something. Gray: closed.");
 
     public ConfigEntry<bool> Tasks { get; } = config.Bind("Places", "Show your tasks", true, "Places and things that your accepted tasks still need on this map.");
 

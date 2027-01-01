@@ -88,7 +88,7 @@ static class Scan
             all += new FileInfo(path).Length; Console.WriteLine($"{file}: {W} x {H}, {new FileInfo(path).Length / 1024} KB");
             var one = new JsonObject { ["file"] = file }; if (inside) one["floor"] = image["floor"]!.DeepClone(); images.Add(one);
         }
-        var meta = new JsonObject { ["map"] = map, ["minX"] = info["minX"]!.DeepClone(), ["minZ"] = info["minZ"]!.DeepClone(), ["width"] = info["width"]!.DeepClone(), ["height"] = info["height"]!.DeepClone(), ["images"] = images, ["shaded"] = true };
+        var meta = new JsonObject { ["map"] = map, ["minX"] = info["minX"]!.DeepClone(), ["minZ"] = info["minZ"]!.DeepClone(), ["width"] = info["width"]!.DeepClone(), ["height"] = info["height"]!.DeepClone(), ["images"] = images, ["shaded"] = true, ["north"] = JsonNode.Parse(File.ReadAllText(Path.Combine("maps", map + ".json")))?["north"]?.DeepClone() ?? 0 };
         if (info["stacks"] is { } stacks) { meta["stacks"] = stacks.DeepClone(); meta["stackCell"] = info["stackCell"]!.DeepClone(); }
         File.WriteAllText(Path.Combine(to, "map.json"), meta.ToJsonString());
         Console.WriteLine($"{map}: {all / 1024.0 / 1024:0.0} MB in {to}");

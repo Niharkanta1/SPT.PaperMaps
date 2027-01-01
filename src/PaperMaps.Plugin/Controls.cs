@@ -8,7 +8,7 @@ namespace PaperMaps;
 /// <summary>While the map fills the screen, the mouse belongs to it: you cannot turn, aim or shoot, but you can still walk.</summary>
 internal static class Controls
 {
-    /// <summary>Everything else waits until the map is small again. The ends of actions always pass, so that nothing goes on for ever.</summary>
+    /// <summary>Everything else waits until the map is small again. The ends of actions always pass, so that nothing goes on forever.</summary>
     private static readonly HashSet<ECommand> StillWork =
     [
         ECommand.Jump, ECommand.ToggleDuck, ECommand.PressSprinting, ECommand.ToggleSprinting, ECommand.ToggleProne, ECommand.ToggleWalk, ECommand.RestorePose,

@@ -106,6 +106,47 @@ public class MapSheetsTests
         }
     }
 
+    [Theory]
+    [InlineData(0, 10, 20)]
+    [InlineData(90, -20, 10)]
+    [InlineData(180, -10, -20)]
+    [InlineData(270, 20, -10)]
+    public void North_is_at_the_top(int north, float right, float up)
+    {
+        MapSheets map = Map with { North = north };
+        Assert.Equal((right, up), map.OnSheet(10, 20));
+        Assert.Equal((10, 20), map.InWorld(right, up));
+
+        // Ten steps to the north of the game go straight up, and somebody who looks there has an arrow that points up.
+        float yaw = north * MathF.PI / 180;
+        (float x, float z) = map.OnSheet(10 + 10 * MathF.Sin(yaw), 20 + 10 * MathF.Cos(yaw));
+        Assert.Equal(right, x, 0.001f);
+        Assert.Equal(up + 10, z, 0.001f);
+        Assert.Equal(0, map.Heading(north));
+    }
+
+    [Theory]
+    [InlineData(180, 0, 0)]
+    [InlineData(180, 90, 90)]
+    [InlineData(180, 67, 67)]
+    [InlineData(180, -30, -30)]
+    [InlineData(90, 0, 90)]
+    [InlineData(90, 90, 0)]
+    [InlineData(270, 30, -60)]
+    public void Names_of_streets_follow_the_street_and_can_be_read(int north, float turn, float expected) =>
+        Assert.Equal(expected, (Map with { North = north }).OnSheet(new PlaceName("Street", 0, 0, Turn: turn, Street: true)).Turn);
+
+    [Fact]
+    public void Other_names_stay_level() => Assert.Equal(new PlaceName("Silos", -4, 3), (Map with { North = 90 }).OnSheet(new PlaceName("Silos", 3, 4)));
+
+    [Theory]
+    [InlineData("bigmap", 180)]
+    [InlineData("factory4", 90)]
+    [InlineData("labyrinth", 90)]
+    [InlineData("laboratory", 270)]
+    public void The_maps_follow_the_compass_of_the_game(string map, int north) =>
+        Assert.Equal(north, MapSheets.Load(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "PaperMaps.Plugin", "maps", map)))!.North);
+
     [Fact]
     public void Maps_that_come_with_the_mod_are_complete()
     {
@@ -316,7 +357,7 @@ public class PlaceNameTests
         foreach (string file in Directory.GetFiles(Path.Combine(root, "labels"), "*.json"))
         {
             MapSheets sheets = MapSheets.Load(Path.Combine(root, "src", "PaperMaps.Plugin", "maps", Path.GetFileNameWithoutExtension(file)))!;
-            List<PlaceName> names = PlaceNames.Load(file);
+            List<PlaceName> names = [.. PlaceNames.Load(file).Select(sheets.OnSheet)];
             Assert.NotEmpty(names);
             Assert.All(names, name =>
             {

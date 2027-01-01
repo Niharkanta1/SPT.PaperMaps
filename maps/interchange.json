@@ -3,6 +3,7 @@
  "folds": "letter",
  "scribbles": ["they hear every step in here", "shopping list: batteries, tape, coffee", "~level 2 is safe~ it is not", "park facing the exit"],
  "wear": ["coffee", "spill", "tape"],
+ "north": 180,
  "title": "INTERCHANGE",
  "street": "floor27.jpg",
  "ground": "floor21.jpg",

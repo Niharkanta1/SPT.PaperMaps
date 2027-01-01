@@ -3,6 +3,7 @@
  "folds": "cross",
  "scribbles": ["listen for the train", "bunker smells of diesel", "~nobody goes underground~", "knees hurt, bring painkillers"],
  "wear": ["burn", "blood", "boot"],
+ "north": 180,
  "title": "RESERVE",
  "street": "floor-7.jpg",
  "ground": "floor-7.jpg",

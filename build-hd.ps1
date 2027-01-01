@@ -1,5 +1,5 @@
 # Makes the addon with the large maps: dist\PaperMaps-HD and dist\PaperMaps-HD-<version>.zip. It holds only pictures and goes over an
-# installed Paper Maps. The drawings come from output\paper-hd, which share-maps.ps1 fills.
+# installed Paper Maps. The drawings come from output\paper-hd, which draw-maps.ps1 fills.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing, System.IO.Compression, System.IO.Compression.FileSystem
 $version = ([xml](Get-Content "$PSScriptRoot\src\Directory.Build.props" -Raw)).SelectSingleNode('//*[local-name()="Version"]').InnerText

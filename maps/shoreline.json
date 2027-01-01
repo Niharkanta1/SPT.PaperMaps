@@ -1,8 +1,9 @@
 {
  "pictures": [{"text": "the resort", "x": 0.508, "y": 0.67, "reach": 110, "from": 0}, {"text": "the pier", "x": 0.813, "y": 0.23, "reach": 60, "from": 20}, {"text": "village", "x": 0.283, "y": 0.725, "reach": 60, "from": 40}],
  "folds": "dogear",
- "scribbles": ["room with a view, bad neighbours", "boots wet AGAIN", "bring back the blue folder", "~shortcut through the swamp~"],
+ "scribbles": ["room with a view, bad neighbors", "boots wet AGAIN", "bring back the blue folder", "~shortcut through the swamp~"],
  "wear": ["tide", "coffee", "tape"],
+ "north": 180,
  "title": "SHORELINE",
  "street": "floor-30.jpg",
  "ground": "floor-30.jpg",

@@ -3,6 +3,7 @@
  "folds": "half",
  "scribbles": ["watch the windows!", "first day. still alive.", "~ask for the manager~", "glass crunches, walk slow"],
  "wear": ["coffee", "peel", "clip"],
+ "north": 180,
  "title": "GROUND ZERO",
  "street": "floor29.jpg",
  "ground": "floor23.jpg",

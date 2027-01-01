@@ -3,6 +3,7 @@
  "folds": "pocket",
  "scribbles": ["if the birds stop, stop too", "mushrooms: NOT the red ones", "north is where the moss is?", "~camp here~ too open"],
  "wear": ["tide", "mud", "boot"],
+ "north": 180,
  "title": "WOODS",
  "street": "floor8.jpg",
  "ground": "floor8.jpg",

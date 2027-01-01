@@ -48,13 +48,13 @@ A map keeps at most 12 levels, at the heights that fit most of its buildings.
   Colours are those of Outrider 3D Replay, also for bodies: you and other players green, USEC blue, BEAR red, scavs yellow, bosses and guards violet,
   cultists turquoise, raiders, rogues and Black Division pink.
   Somebody more than 3 m above or below you is drawn faintly.
-- **Shots**: a thin line in the colour of the shooter, from the gun to the first wall, gone after two seconds. Only your shots and those of
+- **Shots**: a thin line in the color of the shooter, from the gun to the first wall, gone after two seconds. Only your shots and those of
   people whom the map shows (`Show shots`), and only while the map is open.
 - **Dangerous ground**: red pencil, hatched both ways where mines lie and one way where snipers shoot. Ways to other maps are blue arrows.
 - **Only when the map is close**: locked doors that a key you carry opens, switches of exits, mounted guns and mines on wires. Point at a sign to
   read what it is. Each kind can be switched off in the settings (F12).
 - **Drawing**: on the full map you draw lines and set markers with the mouse (cross, danger, loot, meeting place, watch), for this raid only
-  or kept for ever. Kept ones lie in `BepInEx/PaperMaps/marks/<map>.json`.
+  or kept forever. Kept ones lie in `BepInEx/PaperMaps/marks/<map>.json`.
 - **Squads (Fika)**: everybody in the raid who has the mod sees the marks of the others. They go through the SPT server, so its part of the
   mod must be installed there; without it you still have your own marks.
 
@@ -66,11 +66,11 @@ Everything comes from measurements inside the game, not from other maps, mods or
    level, and measures heights, walls, doors and water with the game's own collision.
 2. **Understand.** The drawing tool finds buildings from heights, and roads, trees, cars, fences and containers from the photos. Roads, exits and
    notes are set by hand in `maps/<map>.json`.
-3. **Draw.** It draws these as ink lines and watercolour on paper, one sheet per level. The line wobbles like a hand would.
+3. **Draw.** It draws these as ink lines and watercolor on paper, one sheet per level. The line wobbles like a hand would.
 4. **Age.** Each map gets its own folds, coffee rings, burns, dirt, torn edges and scribbled notes. The old photos of landmarks are cut from the scan of that map.
 5. **Name.** Places were looked up on community maps and set by hand. Nothing was copied from those maps. Names and texts were
    then translated; native speakers have not checked them yet.
-6. **Share.** `share-maps.ps1` puts finished maps into this mod and into Outrider 3D Replay.
+6. **Share.** `draw-maps.ps1` puts finished sheets into this mod, `share-maps.ps1` puts models and pictures into Outrider 3D Replay.
 
 So the maps look hand-drawn, but a program draws them. Icons are drawn in code too. The places on the maps belong to Escape from Tarkov and its
 makers; the licence covers this mod's own code and drawings.
@@ -92,7 +92,7 @@ Turns photos of a map taken from above into a worn, hand-drawn paper map. A tool
 - `photos/<map>`: copy of `BepInEx\Outrider\maps\<map>`, made in the game with Outrider (Ctrl+F11).
 - `maps/<map>.json`: title, exits, notes in blue ink, and the photo of the street level.
 - `output/<map>.png`: the sheet with its torn edge (transparent outside). `.jpg` is smaller and has a dark background.
-- `output/<map>.json`: which part of the world the whole sheet covers, border included. Up is +Z, right is +X.
+- `output/<map>.json`: which part of the world the whole sheet covers, border included. Up is the top of the photos that were used.
 
 An optional second argument is the longest side of the map in pixels (3000).
 
@@ -100,8 +100,19 @@ An optional second argument is the longest side of the map in pixels (3000).
 
     dotnet run --project tool -c Release -- interchange 2400 plain
 
-makes `output/outrider/<map>`, without title, exits, compass and scale, which the mod draws itself or does not need.
+makes `output/outrider/<map>` in the axes of the game, without title, exits, compass and scale, which the mod draws itself or does not need.
 `share-maps.ps1` copies finished maps to Outrider 3D Replay. This tool itself stays separate.
+
+## North
+
+The axes of the game do not follow its compass. On most maps north is -Z, on Factory and the Labyrinth it is +X, and in the Lab -X. `"north"` in
+`maps/<map>.json` holds the direction in degrees clockwise from +Z, as the game has it in `LevelSettings._northDirection` of each map.
+
+    .\draw-maps.ps1 interchange
+
+turns the measurements (`PaperMaps <map> north`, into `output/north`), draws all sheets of the map from them with north at the top, and puts them
+into the mod. `map.json` of the mod then counts metres to the right and up on the sheet; `MapSheets.OnSheet` converts places of the game.
+Photos, heights, `labels` and `maps` stay in places of the game.
 
 ## Own markers
 
@@ -115,7 +126,7 @@ Roads, railways and tracks are listed in `paths`, with their width in metres. Th
 
 ## How it sees things
 
-Trees, roads, cars and other objects come from colours, buildings from heights. Maps photographed before Outrider 0.31.1 have no
+Trees, roads, cars and other objects come from colors, buildings from heights. Maps photographed before Outrider 0.31.1 have no
 heights; there buildings are guessed from two older photos in `photos/<map>/before`, and some are wrong.
 
 ## Floors

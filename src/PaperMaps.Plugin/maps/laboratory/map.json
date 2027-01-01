@@ -1,1 +1,1 @@
-{"map":"laboratory","minX":-394.59967,"minZ":-543.4997,"width":411.39935,"height":411.39935,"images":[{"file":"outside.jpg"},{"file":"floor-4.jpg","floor":-4.05},{"file":"floor0.jpg","floor":0.05},{"file":"floor4.jpg","floor":4.15}],"shaded":true,"stackCell":0}
+{"map":"laboratory","minX":-543.4997,"minZ":-16.799679,"width":411.39935,"height":411.39935,"images":[{"file":"outside.jpg"},{"file":"floor-4.jpg","floor":-4.05},{"file":"floor0.jpg","floor":0.05},{"file":"floor4.jpg","floor":4.15}],"shaded":true,"north":270,"stackCell":0}

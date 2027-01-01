@@ -52,6 +52,8 @@ internal sealed class MapInRaid(Settings settings, string maps, string labels, s
     private int _wanted;
     private float _side = NearMetres;
     private float _full = float.MaxValue;
+
+    /// <summary>In metres on the sheet.</summary>
     private Vector2? _centre;
     private Vector2 _pointer;
     private List<float>? _line;
@@ -185,7 +187,7 @@ internal sealed class MapInRaid(Settings settings, string maps, string labels, s
 
         // Both sizes have their own zoom and middle. While one changes into the other, they are mixed.
         float side = Limit(sheets, view, false, _side), full = Limit(sheets, view, true, _full), large = Mathf.SmoothStep(0, 1, view.Large);
-        Vector2 yours = new(at.x, at.z), middle = Vector2.Lerp(yours, _centre ?? yours, large);
+        Vector2 yours = OnSheet(sheets, at), middle = Vector2.Lerp(yours, _centre ?? yours, large);
         view.Show(sheets, new MapAim(_sheet, middle.x, middle.y, Mathf.Exp(Mathf.Lerp(Mathf.Log(side), Mathf.Log(full), large)), at, you.Rotation.x, settings.ShowYou.Value), settings);
         view.ShowDesk(_desk, Controls.Held && view.Large > 0.6f, _pointer, hint);
 
@@ -344,12 +346,13 @@ internal sealed class MapInRaid(Settings settings, string maps, string labels, s
         {
             // What lies below the pointer stays there.
             float before = view.MetresPerUnit;
-            _centre ??= new Vector2(you.x, you.z);
+            _centre ??= OnSheet(sheets, you);
             float old = Limit(sheets, view, true, _full);
             _full = Limit(sheets, view, true, old * Mathf.Pow(WheelStep, -wheel));
             MapWindow window = sheets.Around(_centre.Value.x, _centre.Value.y, Ratio(true), old);
             float k = _full / old;
-            _centre = new Vector2(x + (window.X - x) * k, z + (window.Z - z) * k);
+            Vector2 below = view.SheetAt(_pointer);
+            _centre = below + (new Vector2(window.X, window.Z) - below) * k;
             KeepInside(sheets);
         }
 
@@ -386,7 +389,7 @@ internal sealed class MapInRaid(Settings settings, string maps, string labels, s
         _dragging &= Input.GetMouseButton(0) || Input.GetMouseButton(1) || Input.GetMouseButton(2);
         if (_dragging && moved != Vector2.zero)
         {
-            _centre = (_centre ?? new Vector2(you.x, you.z)) - moved * view.MetresPerUnit;
+            _centre = (_centre ?? OnSheet(sheets, you)) - moved * view.MetresPerUnit;
             KeepInside(sheets);
         }
 
@@ -462,7 +465,7 @@ internal sealed class MapInRaid(Settings settings, string maps, string labels, s
                     Tool.Watch => Words.Get("Mark a place to watch."),
                     _ => Words.Get("Erase your own marks: hold the left mouse button."),
                 },
-                Press.Colour => Words.Get("The colour of your next marks."),
+                Press.Colour => Words.Get("The color of your next marks."),
                 Press.Keep => _desk.Keep ? Words.Get("Your next marks are still there in later raids.") : Words.Get("Your next marks are gone after this raid."),
                 Press.Undo => Words.Get("Take away your last mark of this raid."),
                 Press.Centre => Words.Get("Show the place where you are."),
@@ -517,7 +520,7 @@ internal sealed class MapInRaid(Settings settings, string maps, string labels, s
         }
 
         LoadWords();
-        _view = new MapView(_sheets.Images.Count, _desk);
+        _view = new MapView(_sheets, _desk);
         _book = new MarkBook();
         _drawnMarks = -1;
         _drawnPlaces = "";
@@ -627,6 +630,12 @@ internal sealed class MapInRaid(Settings settings, string maps, string labels, s
 
         // Until somebody zooms, a full map shows everything.
         return metres == float.MaxValue ? whole : Mathf.Clamp(metres, Math.Min(view.Nearest(inner.y), whole), whole * Smallest);
+    }
+
+    private static Vector2 OnSheet(MapSheets sheets, Vector3 at)
+    {
+        (float x, float z) = sheets.OnSheet(at.x, at.z);
+        return new Vector2(x, z);
     }
 
     private void KeepInside(MapSheets sheets) => _centre = new Vector2(

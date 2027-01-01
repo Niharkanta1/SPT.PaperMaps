@@ -3,6 +3,7 @@
  "folds": "crumpled",
  "scribbles": ["left, left, then never left again", "count the doors", "~I have been here before~", "do not follow the pipes"],
  "wear": ["blood", "burn", "spill"],
+ "north": 90,
  "title": "THE LABYRINTH",
  "street": "floor0.jpg",
  "ground": "floor0.jpg",

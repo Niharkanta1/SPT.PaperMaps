@@ -3,6 +3,7 @@
  "folds": "crumpled",
  "scribbles": ["home was 3 streets from here", "one block at a time", "~call Anya~", "don't stand in doorways"],
  "wear": ["boot", "blood", "tape", "spill"],
+ "north": 180,
  "title": "STREETS",
  "street": "floor1.jpg",
  "ground": "floor1.jpg",

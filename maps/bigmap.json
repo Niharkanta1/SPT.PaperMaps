@@ -3,6 +3,7 @@
  "folds": "pocket",
  "scribbles": ["dorms: knock first, then run", "never cross the river in the open", "~meet at the bridge~", "water, matches, bandages"],
  "wear": ["coffee", "boot", "tape"],
+ "north": 180,
  "title": "CUSTOMS",
  "street": "floor1.jpg",
  "ground": "floor1.jpg",

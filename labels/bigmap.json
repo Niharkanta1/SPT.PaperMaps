@@ -1,6 +1,6 @@
 { "labels": [
-  {"name": "3-storey dorms", "x": 180, "z": 185, "size": 1},
-  {"name": "2-storey dorms", "x": 238, "z": 122, "size": 1},
+  {"name": "3-story dorms", "x": 180, "z": 185, "size": 1},
+  {"name": "2-story dorms", "x": 238, "z": 122, "size": 1},
   {"name": "Stronghold", "x": 201, "z": -125, "size": 1},
   {"name": "New gas station", "x": 410.6, "z": 30.3, "size": 1},
   {"name": "Big Red", "x": -211.5, "z": -118.6, "size": 1},

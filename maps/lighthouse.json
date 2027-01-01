@@ -3,6 +3,7 @@
  "folds": "crumpled",
  "scribbles": ["wave at nobody", "fog = good day", "~the road is clear~", "he sees you first"],
  "wear": ["tide", "peel", "hole", "tape"],
+ "north": 180,
  "title": "LIGHTHOUSE",
  "street": "floor8.jpg",
  "ground": "floor8.jpg",

@@ -9,6 +9,7 @@ using System.Text.Json;
 // dotnet run -c Release -- <map> [longest side in pixels] [plain] [floorNN]
 // floorNN: that floor with its rooms instead of the roofs.
 // plain: without title, exits and so on, for the raid page of Outrider, which draws those itself.
+if (args.Contains("north")) { North.Make(args[0]); return; }
 if (args.Contains("straighten")) { Straight.Make(args[0]); return; }
 if (args.Contains("scan")) { Scan.Make(args[0], args.Skip(1).Where(a => char.IsDigit(a[0])).Select(int.Parse).FirstOrDefault(2048)); return; }
 string name = args[0]; bool plain = args.Contains("plain"); int longest = args.Skip(1).Where(a => char.IsDigit(a[0])).Select(int.Parse).FirstOrDefault(3000);
@@ -329,7 +330,7 @@ if (plain)
     string page = Directory.CreateDirectory(Path.Combine("output", "outrider", name)).FullName;
     using var flat = new Bitmap(PW, PH, PixelFormat.Format24bppRgb); using (var d = Graphics.FromImage(flat)) { d.Clear(Color.FromArgb(24, 23, 22)); d.DrawImage(paper, 0, 0, PW, PH); }
     var q = new EncoderParameters(1); q.Param[0] = new(Encoder.Quality, 78L); flat.Save(Path.Combine(page, (wanted ?? "outside") + ".jpg"), ImageCodecInfo.GetImageEncoders().First(c => c.MimeType == "image/jpeg"), q);
-    File.WriteAllText(Path.Combine(page, "map.json"), JsonSerializer.Serialize(new { map = name, minX = photos.MinX - edge, minZ = photos.MinZ - edge, width = photos.Width + 2 * edge, height = photos.Height + 2 * edge, images = photos.Images.Where(p => p.Floor is null || p.Walls is not null).Select(p => new { file = p.File, floor = p.Floor }), shaded = true, stacks = photos.Stacks, stackCell = photos.StackCell }, new JsonSerializerOptions(web) { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull }));
+    File.WriteAllText(Path.Combine(page, "map.json"), JsonSerializer.Serialize(new { map = name, minX = photos.MinX - edge, minZ = photos.MinZ - edge, width = photos.Width + 2 * edge, height = photos.Height + 2 * edge, images = photos.Images.Where(p => p.Floor is null || p.Walls is not null).Select(p => new { file = p.File, floor = p.Floor }), shaded = true, north = photos.North, stacks = photos.Stacks, stackCell = photos.StackCell }, new JsonSerializerOptions(web) { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull }));
     return;
 }
 
@@ -399,7 +400,7 @@ void Model()
         float ground = photos.Images.First(p => p.File == (sheet.Ground ?? sheet.Street)).Floor!.Value;
         File.WriteAllText(Path.Combine(to, "model.json"), JsonSerializer.Serialize(new
         {
-            map = name, title = sheet.Title, photos.MinX, photos.MinZ, photos.Width, photos.Height, photos.HeightsFrom, photos.HeightStep, wide, high = tall, cell, planWide = photos.WallsWide, planHigh = photos.WallsHigh, planCell = photos.WallCell, ground,
+            map = name, title = sheet.Title, photos.MinX, photos.MinZ, photos.Width, photos.Height, photos.HeightsFrom, photos.HeightStep, wide, high = tall, cell, planWide = photos.WallsWide, planHigh = photos.WallsHigh, planCell = photos.WallCell, ground, north = sheet.North,
             sheet = new { minX = photos.MinX - edge, minZ = photos.MinZ - edge, width = photos.Width + 2 * edge, height = photos.Height + 2 * edge },
             levels = photos.Images.Where(p => p.Walls is not null).OrderBy(p => p.Floor).Select(p => new { name = Path.GetFileNameWithoutExtension(p.File), floor = p.Floor }),
             stacks = photos.Stacks, stackCell = photos.StackCell,

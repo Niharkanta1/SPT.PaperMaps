@@ -3,6 +3,7 @@
  "folds": "crumpled",
  "scribbles": ["too loud. always too loud.", "in and out, 5 minutes", "~last time, I promise~", "check behind the pipes"],
  "wear": ["burn", "spill", "mud"],
+ "north": 90,
  "title": "FACTORY",
  "street": "floor0.jpg",
  "ground": "floor0.jpg",

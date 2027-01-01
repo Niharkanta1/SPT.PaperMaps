@@ -1,8 +1,9 @@
 {
- "pictures": [{"text": "harbour", "x": 0.4, "y": 0.4, "reach": 120, "from": 30}, {"text": "last ship", "x": 0.283, "y": 0.283, "reach": 90, "from": 20}, {"text": "tanks", "x": 0.68, "y": 0.39, "reach": 70, "from": 330}],
+ "pictures": [{"text": "harbor", "x": 0.4, "y": 0.4, "reach": 120, "from": 30}, {"text": "last ship", "x": 0.283, "y": 0.283, "reach": 90, "from": 20}, {"text": "tanks", "x": 0.68, "y": 0.39, "reach": 70, "from": 330}],
  "folds": "dogear",
  "scribbles": ["last ship out", "papers, please bring papers", "~everyone gets on board~", "count the cranes, then turn left"],
  "wear": ["spill", "burn", "hole"],
+ "north": 180,
  "title": "TERMINAL",
  "street": "floor-60.jpg",
  "ground": "floor-60.jpg",

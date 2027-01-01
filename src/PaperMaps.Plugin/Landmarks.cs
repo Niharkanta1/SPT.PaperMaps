@@ -45,9 +45,13 @@ internal sealed class Landmarks(MapSheets sheets, Settings settings, Action<stri
             if (_drawing.IsCompletedSuccessfully)
             {
                 Ready = _drawing.Result;
-                _fixed.AddRange(Ready.Signs.Select(sign => sign.Kind == DangerKind.Mines
-                    ? new Place(IconKind.Mines, Words.Get("Minefield"), Words.Get("keep out"), new Vector3(sign.X, 0, sign.Z))
-                    : new Place(IconKind.Sniper, Words.Get("Snipers"), Words.Get("they shoot at everybody who comes here"), new Vector3(sign.X, 0, sign.Z))));
+                foreach (DangerSign sign in Ready.Signs)
+                {
+                    (float x, float z) = sheets.InWorld(sign.X, sign.Z);
+                    _fixed.Add(sign.Kind == DangerKind.Mines
+                        ? new Place(IconKind.Mines, Words.Get("Minefield"), Words.Get("keep out"), new Vector3(x, 0, z))
+                        : new Place(IconKind.Sniper, Words.Get("Snipers"), Words.Get("they shoot at everybody who comes here"), new Vector3(x, 0, z)));
+                }
             }
             else
             {
@@ -144,12 +148,23 @@ internal sealed class Landmarks(MapSheets sheets, Settings settings, Action<stri
 
                 if (_areas.Count > 0)
                 {
-                    DangerArea[] areas = [.. _areas];
+                    DangerArea[] areas = [.. _areas.Select(OnSheet)];
                     _drawing = Task.Run(() => DangerSheet.Draw(areas, sheets.MinX, sheets.MinZ, sheets.Width, sheets.Height));
                 }
 
                 break;
         }
+    }
+
+    private DangerArea OnSheet(DangerArea area)
+    {
+        var outline = new float[area.Outline.Length];
+        for (int i = 0; i + 1 < outline.Length; i += 2)
+        {
+            (outline[i], outline[i + 1]) = sheets.OnSheet(area.Outline[i], area.Outline[i + 1]);
+        }
+
+        return area with { Outline = outline };
     }
 
     private void AddArea(BorderZone zone)

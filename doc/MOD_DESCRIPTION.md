@@ -10,7 +10,7 @@
 | Category | Maps, or the closest one on the Forge |
 | Source code | https://github.com/Niharkanta1/SPT.PaperMaps |
 | License | MIT |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | SPT version | `~5.0.0` |
 | Fika | Made for it: squad members see each other's marks. Not tested with two players in a raid yet |
 | Dependencies | None |
@@ -38,19 +38,19 @@ Every map was drawn for this mod from measurements of the game: buildings, fence
 
 **Reads well at night**
 - In the dark you hold a torch to the paper: a warm spot of light on your place, or at the mouse on the large map
-- Choose a red torch or plain moonlight instead, or turn night colours off
+- Choose a red torch or plain moonlight instead, or turn night colors off
 
 **What it shows**
 - Names of buildings, streets, shops and landmarks. Smaller ones appear when you zoom in
 - Your place and direction
-- Your exits in this raid: green is open, orange needs something, grey is closed
+- Your exits in this raid: green is open, orange needs something, gray is closed
 - The places of your accepted tasks
 - Which way to go: open exits and tasks outside the shown part stand at the edge of the map, with an arrow and the distance
 - The BTR, live, with its stops, and the armored train: when it arrives, where it stands and when it leaves
 - Your kills and airdrops, and with Fika your teammates with name and direction
 - Off by default, for those who want it: PMCs, bosses with guards and other elites, scavs and other bodies
 - Who shoots where: thin lines for your shots and those of everybody whom the map shows
-- The same colours as in Outrider 3D Replay: players green, USEC blue, BEAR red, scavs yellow, bosses and guards violet, cultists turquoise, raiders and rogues pink
+- The same colors as in Outrider 3D Replay: players green, USEC blue, BEAR red, scavs yellow, bosses and guards violet, cultists turquoise, raiders and rogues pink
 - Minefields and sniper zones in red pencil, and ways to other maps
 - Close up: doors that your keys open, switches of exits, mounted guns and tripwires
 
@@ -61,8 +61,8 @@ Each of these can be switched off, down to a bare map without your own place on 
 - Prefer English? Set `Language` to English in the settings
 
 **Draw on it**
-- Lines in several colours, and markers for danger, loot, a meeting place or a place to watch
-- Keep them for this raid only, or for ever
+- Lines in several colors, and markers for danger, loot, a meeting place or a place to watch
+- Keep them for this raid only, or forever
 - With Fika, your squad sees what you draw
 
 ## Maps
@@ -87,7 +87,7 @@ All 13 maps, with a sheet for the outside and one for each level:
 
 ## How the maps were made
 
-Every map was measured inside the game: photos from above, heights, walls, doors and water. A drawing program written for this mod turns that into ink lines, colours, trees and fences, then ages the paper with folds, stains and torn edges. The old photos on the sheets are made from the same scans. No map comes from another mod or website.
+Every map was measured inside the game: photos from above, heights, walls, doors and water. A drawing program written for this mod turns that into ink lines, colors, trees and fences, then ages the paper with folds, stains and torn edges. The old photos on the sheets are made from the same scans. No map comes from another mod or website.
 
 ## Requirements
 

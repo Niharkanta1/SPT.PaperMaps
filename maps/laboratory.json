@@ -3,6 +3,7 @@
  "folds": "letter",
  "scribbles": ["do NOT touch the samples", "access card = life", "who turned the lights back on?", "~trust the doctor~"],
  "wear": ["clip", "blood", "coffee"],
+ "north": 270,
  "title": "THE LAB",
  "street": "floor0.jpg",
  "ground": "floor0.jpg",
